@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaf Intelligence — Operations | OncoVAX Phase IIIb</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        surface: {
+          900: '#0c0d10',
+          800: '#111318',
+          700: '#161820',
+          600: '#1c1f28',
+          500: '#232730',
+        },
+        leaf: {
+          50: '#f0fdf4',
+          100: '#dcfce7',
+          200: '#bbf7d0',
+          300: '#86efac',
+          400: '#4ade80',
+          500: '#22c55e',
+          600: '#16a34a',
+        },
+        accent: {
+          amber: '#f59e0b',
+          red: '#ef4444',
+          blue: '#3b82f6',
+          purple: '#a855f7',
+          cyan: '#06b6d4',
+        }
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0c0d10; color: #e2e8f0; font-family: 'DM Sans', system-ui, sans-serif; }
+  
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #111318; }
+  ::-webkit-scrollbar-thumb { background: #2a2d38; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3d48; }
+
+  /* Custom animations */
+  @keyframes fadeUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes slideIn { from { opacity:0; transform: translateX(-8px); } to { opacity:1; transform: translateX(0); } }
+  .fade-up { animation: fadeUp 0.4s ease-out both; }
+  .slide-in { animation: slideIn 0.35s ease-out both; }
+
+  /* Source tooltip */
+  .source-ref { 
+    cursor: help;
+    border-bottom: 1px dotted rgba(34,197,94,0.4);
+  }
+  .source-ref:hover {
+    border-bottom-color: rgba(34,197,94,0.8);
+    color: #86efac;
+  }
+
+  /* Tab underline */
+  .tab-active { 
+    color: #22c55e;
+    border-bottom: 2px solid #22c55e;
+  }
+  .tab-item:hover:not(.tab-active) {
+    color: #94a3b8;
+  }
+
+  /* Card hover */
+  .card-hover { transition: all 0.2s ease; }
+  .card-hover:hover { 
+    border-color: rgba(34,197,94,0.25);
+    box-shadow: 0 0 20px rgba(34,197,94,0.05);
+  }
+
+  /* Drilldown row */
+  .drill-row { cursor: pointer; transition: background 0.15s ease; }
+  .drill-row:hover { background: rgba(34,197,94,0.04); }
+  .drill-content { 
+    max-height: 0; overflow: hidden; 
+    transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+  .drill-content.open { max-height: 600px; padding-top: 12px; padding-bottom: 12px; }
+
+  /* Risk badges */
+  .risk-critical { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+  .risk-high { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.2); }
+  .risk-medium { background: rgba(59,130,246,0.12); color: #93c5fd; border: 1px solid rgba(59,130,246,0.2); }
+  .risk-low { background: rgba(34,197,94,0.12); color: #86efac; border: 1px solid rgba(34,197,94,0.2); }
+
+  /* Process flow */
+  .flow-step { position: relative; }
+  .flow-step::after {
+    content: '→'; position: absolute; right: -18px; top: 50%;
+    transform: translateY(-50%); color: #4b5563; font-size: 14px;
+  }
+  .flow-step:last-child::after { display: none; }
+
+  /* Toggle */
+  .toggle-btn { transition: all 0.2s ease; }
+  .toggle-btn.active { 
+    background: rgba(34,197,94,0.15); color: #4ade80; 
+    border-color: rgba(34,197,94,0.3);
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  /* Sub-nav */
+  .subnav-item {
+    transition: all 0.2s ease;
+    border-bottom: 2px solid transparent;
+  }
+  .subnav-item.active {
+    color: #4ade80;
+    border-bottom-color: #22c55e;
+  }
+  .subnav-item:hover:not(.active) {
+    color: #cbd5e1;
+  }
+
+  /* Page sections */
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  /* Tooltip */
+  .tt { position: relative; }
+  .tt .tt-text {
+    visibility: hidden; opacity: 0;
+    position: absolute; z-index: 50;
+    bottom: calc(100% + 8px); left: 50%;
+    transform: translateX(-50%);
+    background: #1c1f28; border: 1px solid #2a2d38;
+    border-radius: 6px; padding: 6px 10px;
+    font-size: 11px; color: #94a3b8;
+    white-space: nowrap;
+    transition: opacity 0.15s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .tt:hover .tt-text { visibility: visible; opacity: 1; }
+    :root {
+      --border: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-green-dim: rgba(34, 197, 94, 0.15);
+    }
+    .nav-pill {
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-pill:hover { color: var(--text-secondary); }
+    .nav-pill.active {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.08);
+    }
+    .pulse {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ===== TOP HEADER BAR ===== -->
+<header style="background: linear-gradient(180deg, rgba(17,24,39,0.98), rgba(10,14,23,0.95)); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px);">
+  <div style="max-width: 1400px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;">
+
+    <!-- Logo Section -->
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div style="position: relative;">
+        <img src="../leaf.png" alt="Leaf Intelligence" style="height: 48px; width: 48px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.3));" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div style="display: none; height: 40px; width: 40px; border-radius: 10px; background: var(--accent-green-dim); align-items: center; justify-content: center; font-size: 1.2rem;">🍃</div>
+      </div>
+      <div style="display: flex; flex-direction: column;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.05rem; font-weight: 600; color: #e2e8f0;">Leaf Intelligence</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <div style="width: 5px; height: 5px; background: #4ade80; border-radius: 50%;" class="pulse"></div>
+          <span style="font-size: 0.7rem; color: var(--text-muted);">AI Research Platform</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Nav Pills -->
+    <nav style="display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.03); border-radius: 24px; padding: 4px 6px; border: 1px solid var(--border);">
+      <button class="nav-pill" onclick="window.location='index.html'">Dashboard</button>
+      <button class="nav-pill" onclick="window.location='page3-regulatory.html'">Regulatory</button>
+      <button class="nav-pill" onclick="window.location='page2-trial-design.html'">Clinical</button>
+      <button class="nav-pill" onclick="window.location='page4-competition.html'">Competition</button>
+      <button class="nav-pill active">Operations</button>
+    </nav>
+
+    <!-- Right Side -->
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="font-size: 0.75rem; color: var(--text-muted);">OncoVAX® — NCT02448173</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== PAGE HEADER + SUB-NAV ===================== -->
+<div class="border-b border-white/[0.04]" style="background: linear-gradient(180deg, rgba(34,197,94,0.02) 0%, transparent 100%);">
+  <div class="max-w-[1440px] mx-auto px-6">
+    <!-- Page Title Row -->
+    <div class="pt-6 pb-4">
+      <div class="flex items-center gap-2 text-xs text-gray-500 mb-2">
+        <span>OncoVAX Phase IIIb</span>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+        <span class="text-leaf-400">Operations</span>
+      </div>
+      <h1 class="text-2xl font-bold text-gray-100">Operations & Trial Execution</h1>
+      <p class="text-sm text-gray-400 mt-1 max-w-2xl">Full operational plan for NCT02448173. Technology-enabled CRO advantages, cost modelling, site strategy, and risk management for the OncoVAX Phase IIIb confirmatory trial.</p>
+    </div>
+    <!-- Sub-Navigation -->
+    <div class="flex items-center gap-6 -mb-px">
+      <button onclick="showPage('trial-ops')" class="subnav-item active pb-3 text-sm font-medium text-gray-400 cursor-pointer" data-page="trial-ops">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+          Trial Operations
+        </span>
+      </button>
+      <button onclick="showPage('tech-cro')" class="subnav-item pb-3 text-sm font-medium text-gray-400 cursor-pointer" data-page="tech-cro">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></svg>
+          Tech CRO Comparison
+        </span>
+      </button>
+      <button onclick="showPage('cost-savings')" class="subnav-item pb-3 text-sm font-medium text-gray-400 cursor-pointer" data-page="cost-savings">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Cost Structure
+        </span>
+      </button>
+      <button onclick="showPage('site-strategy')" class="subnav-item pb-3 text-sm font-medium text-gray-400 cursor-pointer" data-page="site-strategy">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+          Site Strategy
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<main class="max-w-[1440px] mx-auto px-6 py-8">
+
+<!-- ============================================================ -->
+<!-- PAGE 5a: TRIAL OPERATIONS -->
+<!-- ============================================================ -->
+<section id="page-trial-ops" class="page-section active">
+  
+  <!-- Hero Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-up">
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Patients</div>
+      <div class="text-2xl font-bold text-gray-100">550</div>
+      <div class="text-xs text-gray-400 mt-1">275 per arm · 1:1 randomised</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">clinicaltrials.gov</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Planned Start</div>
+      <div class="text-2xl font-bold text-gray-100">Aug 2026</div>
+      <div class="text-xs text-gray-400 mt-1">First Patient In target</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">triallayer.com</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Accrual Window</div>
+      <div class="text-2xl font-bold text-gray-100">24–30 mo</div>
+      <div class="text-xs text-gray-400 mt-1">~18–23 patients/month target</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 font-mono">Operational projection</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Primary Analysis</div>
+      <div class="text-2xl font-bold text-gray-100">~2032–33</div>
+      <div class="text-xs text-gray-400 mt-1">3 yr follow-up post-LPI</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">vaccinogentx.com</span></div>
+    </div>
+  </div>
+
+  <!-- Intro explanation -->
+  <div class="bg-surface-700/40 border border-white/[0.04] rounded-xl p-6 mb-8 fade-up" style="animation-delay:0.05s">
+    <h3 class="text-base font-semibold text-gray-200 mb-3">Understanding the Operational Challenge</h3>
+    <p class="text-sm text-gray-400 leading-relaxed mb-3">The OncoVAX Phase IIIb trial (NCT02448173) is a confirmatory study testing an autologous tumour-cell vaccine in Stage II colon cancer patients after curative surgery. The trial is <strong class="text-gray-300">randomised, multicenter, open-label</strong>, comparing OncoVAX + surgery against surgery alone, with <strong class="text-gray-300">Disease-Free Survival (DFS)</strong> as the primary endpoint — an FDA-accepted surrogate for adjuvant colon cancer.</p>
+    <p class="text-sm text-gray-400 leading-relaxed mb-3">What makes this trial operationally unique is the <strong class="text-gray-300">autologous manufacturing requirement</strong>: each patient's tumour tissue must be collected at surgery, shipped under cold-chain to a central GMP facility, processed into a personalised vaccine, and returned to the site for injection — all within a <strong class="text-red-400">strict 35-day window</strong>. Any failure in this chain means the patient is lost from the trial.</p>
+    <p class="text-sm text-gray-400 leading-relaxed">The protocol carries FDA Special Protocol Assessment (SPA) and Fast Track designation. The statistical design uses an O'Brien-Fleming alpha-spending approach with an interim analysis at two-thirds of DFS events (α=0.005) and final analysis at α=0.0483, powered to detect a hazard ratio of approximately 0.6–0.7 based on the earlier Phase IIIa result showing ~61% recurrence reduction in Stage II patients.</p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">clinicaltrials.gov</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">vaccinogentx.com</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">academic.oup.com (Phase IIIa data)</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">fda.gov (DFS endpoint guidance)</span>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6 mb-8">
+    <!-- Trial Parameters -->
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.1s">
+      <div class="px-5 py-4 border-b border-white/[0.04] flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-gray-200">Trial Parameters</h3>
+        <span class="text-[10px] px-2 py-0.5 rounded-full bg-surface-500 text-gray-400">NCT02448173</span>
+      </div>
+      <div class="divide-y divide-white/[0.03]">
+        <div class="drill-row px-5 py-3 flex justify-between items-start" onclick="toggleDrill(this)">
+          <div>
+            <div class="text-xs text-gray-500">Sponsor</div>
+            <div class="text-sm text-gray-200 mt-0.5">Vaccinogen Inc.</div>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Operational Blueprint §1</span>
+        </div>
+        <div class="drill-row px-5 py-3 flex justify-between items-start" onclick="toggleDrill(this)">
+          <div>
+            <div class="text-xs text-gray-500">Trial Design</div>
+            <div class="text-sm text-gray-200 mt-0.5">Multicenter, open-label, randomised, parallel</div>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">clinicaltrials.gov</span>
+        </div>
+        <div class="drill-row px-5 py-3" onclick="toggleDrill(this)">
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="text-xs text-gray-500">Current Sites</div>
+              <div class="text-sm text-gray-200 mt-0.5">1 confirmed — Halifax Health Medical Center, Port Orange, FL</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">patlynk.com</span>
+              <svg class="w-3.5 h-3.5 text-gray-500 transition-transform drill-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </div>
+          </div>
+          <div class="drill-content text-xs text-gray-400 leading-relaxed">
+            As of December 2025, the ClinicalTrials.gov registry shows a single US site. The trial is described as multicenter, meaning additional centres will be activated over time. Earlier SPA documentation from Intracel anticipated US and European participation with ~560 Stage II patients. Current registration reflects a US-only footprint but retains the same basic design. An estimated 20–40 sites will be needed to achieve the target accrual rate of 18–23 patients per month.
+            <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">biospace.com (SPA history)</span></div>
+          </div>
+        </div>
+        <div class="drill-row px-5 py-3 flex justify-between items-start" onclick="toggleDrill(this)">
+          <div>
+            <div class="text-xs text-gray-500">Target Geography</div>
+            <div class="text-sm text-gray-200 mt-0.5">United States only (as of Dec 2025 registry)</div>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">clinicaltrials.gov</span>
+        </div>
+        <div class="drill-row px-5 py-3 flex justify-between items-start" onclick="toggleDrill(this)">
+          <div>
+            <div class="text-xs text-gray-500">Follow-up Per Patient</div>
+            <div class="text-sm text-gray-200 mt-0.5">3 years post-surgery (up to 5 years DFS assessment)</div>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">clinicaltrials.gov</span>
+        </div>
+        <div class="drill-row px-5 py-3" onclick="toggleDrill(this)">
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="text-xs text-gray-500">DSMB Oversight</div>
+              <div class="text-sm text-gray-200 mt-0.5">Independent DSMB · Interim at ⅔ DFS events · α=0.005 interim / α=0.0483 final</div>
+            </div>
+            <svg class="w-3.5 h-3.5 text-gray-500 transition-transform drill-chevron flex-shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          </div>
+          <div class="drill-content text-xs text-gray-400 leading-relaxed">
+            An independent Data and Safety Monitoring Board will oversee safety and efficacy. The statistical design uses an O'Brien-Fleming-type alpha-spending plan: one formal interim analysis when approximately two-thirds of anticipated DFS events have occurred (α=0.005), with the final analysis conducted at α=0.0483. Corporate commentary describes DSMB review expected around month ~42 of the study, with the possibility of halting enrollment and seeking accelerated approval if benefit is clear.
+            <div class="mt-2 flex flex-wrap gap-1">
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">clinicaltrials.gov</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">vaccinogentx.com</span>
+            </div>
+          </div>
+        </div>
+        <div class="drill-row px-5 py-3 flex justify-between items-start" onclick="toggleDrill(this)">
+          <div>
+            <div class="text-xs text-gray-500">Monitoring</div>
+            <div class="text-sm text-gray-200 mt-0.5">Risk-Based Monitoring (RBM): centralised + targeted on-site</div>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">fda.gov (RBM guidance)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manufacturing Workflow -->
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.15s">
+      <div class="px-5 py-4 border-b border-white/[0.04] flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-gray-200">Autologous Manufacturing Workflow</h3>
+        <span class="px-2 py-0.5 text-[10px] rounded-full bg-red-500/15 text-red-400 font-medium">35-Day Critical Window</span>
+      </div>
+      <div class="p-5">
+        <p class="text-xs text-gray-400 leading-relaxed mb-5">Each patient's tumour is collected at surgery and shipped under validated cold-chain to a central GMP facility. The entire manufacturing cycle — tissue processing, irradiation, BCG compounding, QC release testing — must complete within 35 days. Any logistics failure, contamination event, or manufacturing deviation results in the patient being lost from the trial.</p>
+        
+        <!-- Flow Steps -->
+        <div class="space-y-3">
+          <div class="flex items-start gap-3">
+            <div class="w-7 h-7 rounded-lg bg-leaf-500/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span class="text-xs font-bold text-leaf-400">1</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-gray-200">Surgery — Curative Colectomy</div>
+              <div class="text-xs text-gray-500 mt-0.5">Day 0 · Tumour specimen collected immediately post-resection</div>
+            </div>
+            <span class="text-[10px] text-gray-500 font-mono whitespace-nowrap">Day 0</span>
+          </div>
+          <div class="ml-3 border-l border-dashed border-white/[0.08] h-3"></div>
+          <div class="flex items-start gap-3">
+            <div class="w-7 h-7 rounded-lg bg-leaf-500/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span class="text-xs font-bold text-leaf-400">2</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-gray-200">Cold-Chain Shipping</div>
+              <div class="text-xs text-gray-500 mt-0.5">Validated containers · Real-time temperature monitoring · Same/next-day courier to GMP facility</div>
+            </div>
+            <span class="text-[10px] text-gray-500 font-mono whitespace-nowrap">Day 0–1</span>
+          </div>
+          <div class="ml-3 border-l border-dashed border-white/[0.08] h-3"></div>
+          <div class="flex items-start gap-3">
+            <div class="w-7 h-7 rounded-lg bg-amber-500/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span class="text-xs font-bold text-amber-400">3</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-gray-200">Manufacturing & Processing</div>
+              <div class="text-xs text-gray-500 mt-0.5">Tumour cell processing · Irradiation · BCG combination at central GMP facility</div>
+            </div>
+            <span class="text-[10px] text-gray-500 font-mono whitespace-nowrap">Day 2–27</span>
+          </div>
+          <div class="ml-3 border-l border-dashed border-white/[0.08] h-3"></div>
+          <div class="flex items-start gap-3">
+            <div class="w-7 h-7 rounded-lg bg-amber-500/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span class="text-xs font-bold text-amber-400">4</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-gray-200">QC Release Testing</div>
+              <div class="text-xs text-gray-500 mt-0.5">Sterility · Potency · Identity verification (rapid methods required)</div>
+            </div>
+            <span class="text-[10px] text-gray-500 font-mono whitespace-nowrap">Day 28–34</span>
+          </div>
+          <div class="ml-3 border-l border-dashed border-white/[0.08] h-3"></div>
+          <div class="flex items-start gap-3">
+            <div class="w-7 h-7 rounded-lg bg-red-500/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span class="text-xs font-bold text-red-400">5</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-gray-200">First Injection + BCG</div>
+              <div class="text-xs text-gray-500 mt-0.5">Intradermal injection at site · Must occur ≤Day 35 from surgery</div>
+            </div>
+            <span class="text-[10px] text-red-400 font-mono font-medium whitespace-nowrap">≤ Day 35</span>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3 rounded-lg bg-surface-600/50 border border-white/[0.04]">
+          <div class="text-xs font-medium text-gray-300 mb-1">Subsequent Dosing Schedule</div>
+          <div class="text-xs text-gray-500 leading-relaxed">
+            Injection 2 (+BCG) at Week 2 → Injection 3 (no BCG) at Week 3 → Booster at Month 6 → Follow-up: DFS events monitored via CEA + CT imaging.
+          </div>
+          <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">clinicaltrials.gov</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operational Risk Register -->
+  <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up mb-8" style="animation-delay:0.2s">
+    <div class="px-5 py-4 border-b border-white/[0.04] flex items-center justify-between">
+      <h3 class="text-sm font-semibold text-gray-200">Operational Risk Register</h3>
+      <div class="flex gap-2">
+        <span class="risk-critical text-[10px] px-2 py-0.5 rounded-full">Critical</span>
+        <span class="risk-high text-[10px] px-2 py-0.5 rounded-full">High</span>
+        <span class="risk-medium text-[10px] px-2 py-0.5 rounded-full">Medium</span>
+      </div>
+    </div>
+    <p class="px-5 pt-4 pb-2 text-xs text-gray-400 leading-relaxed">
+      The risk register below identifies the principal operational threats to the trial, rated by probability and impact. Each risk is sourced from the Viability Stress Test, Operational Blueprint, or Regulatory Intelligence Assessment. Mitigations assume a technology-enabled CRO model. Click any row for detailed context.
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-white/[0.04]">
+            <th class="text-left px-5 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Risk</th>
+            <th class="text-left px-4 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider w-24">Probability</th>
+            <th class="text-left px-4 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider w-24">Impact</th>
+            <th class="text-left px-4 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Mitigation</th>
+            <th class="text-right px-5 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider w-28">Source</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/[0.03]">
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3.5">
+              <div class="text-sm text-gray-200">Manufacturing failure within 35-day window</div>
+              <div class="drill-content text-xs text-gray-400 leading-relaxed max-w-lg">
+                OncoVAX manufacturing is centralised in a GMP facility (historically in Emmen, Netherlands). Each patient's tumour requires individual processing with strict QC release. Contamination, manufacturing deviations, or logistical delays within the 35-day window mean the patient cannot receive their vaccine and is effectively lost from the treatment arm.
+              </div>
+            </td>
+            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
+            <td class="px-4 py-3.5"><span class="risk-critical text-[11px] px-2 py-0.5 rounded-full">Critical</span></td>
+            <td class="px-4 py-3.5 text-xs text-gray-400">Closed-loop aseptic process; rapid sterility testing; backup manufacturing protocol</td>
+            <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Viability §6 T5</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3.5">
+              <div class="text-sm text-gray-200">Cold-chain logistics failure</div>
+              <div class="drill-content text-xs text-gray-400 leading-relaxed max-w-lg">
+                Tumour tissue must be shipped immediately post-resection under validated temperature conditions. Any break in the cold chain renders the tissue non-viable for vaccine production. Risk is higher at geographically remote sites or during extreme weather conditions.
+              </div>
+            </td>
+            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Low-Med</span></td>
+            <td class="px-4 py-3.5"><span class="risk-high text-[11px] px-2 py-0.5 rounded-full">High</span></td>
+            <td class="px-4 py-3.5 text-xs text-gray-400">Validated containers; real-time temp monitoring; backup courier</td>
+            <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Viability §6 T5</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3.5">
+              <div class="text-sm text-gray-200">Slow patient recruitment</div>
+              <div class="drill-content text-xs text-gray-400 leading-relaxed max-w-lg">
+                The trial requires ~18–23 patients per month across all sites combined. Stage II colon cancer post-resection is a moderately sized pool, and patients must meet strict eligibility (normalised CEA, no prior chemo/RT). If sites underperform, the 24–30 month accrual window extends, delaying primary analysis and increasing costs. Industry data shows 30% of sites in typical trials enroll zero subjects.
+              </div>
+            </td>
+            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
+            <td class="px-4 py-3.5"><span class="risk-high text-[11px] px-2 py-0.5 rounded-full">High</span></td>
+            <td class="px-4 py-3.5 text-xs text-gray-400">AI prescreening; real-time site monitoring; site replacement</td>
+            <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §7</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3.5">
+              <div class="text-sm text-gray-200">Site IRB rejection (T4 surgery-alone control)</div>
+              <div class="drill-content text-xs text-gray-400 leading-relaxed max-w-lg">
+                For T4 substage patients (IIB/IIC), some IRBs may consider a surgery-alone control arm ethically problematic because adjuvant chemotherapy is now commonly used for high-risk Stage II disease. If the protocol is not amended to address this, sites with predominantly T4 populations may refuse to participate, limiting accrual capacity.
+              </div>
+            </td>
+            <td class="px-4 py-3.5"><span class="risk-high text-[11px] px-2 py-0.5 rounded-full">High</span></td>
+            <td class="px-4 py-3.5"><span class="risk-critical text-[11px] px-2 py-0.5 rounded-full">Critical</span></td>
+            <td class="px-4 py-3.5 text-xs text-gray-400">T4 control arm amendment; pre-submission IRB consultation</td>
+            <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Viability §6 T1</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3.5">
+              <div class="text-sm text-gray-200">Protocol deviations (manual systems)</div>
+              <div class="drill-content text-xs text-gray-400 leading-relaxed max-w-lg">
+                Without integrated electronic systems, protocol deviation detection is often post-hoc and manual. This can lead to data quality issues, costly re-consenting, additional queries, and potential regulatory findings during inspections. Technology-enabled CROs can reduce deviation rates by 40–50% through real-time automated detection.
+              </div>
+            </td>
+            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
+            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
+            <td class="px-4 py-3.5 text-xs text-gray-400">Automated deviation detection; EDC/RBQM integration; real-time review</td>
+            <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §4.3</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3.5">
+              <div class="text-sm text-gray-200">DSMB early termination</div>
+              <div class="drill-content text-xs text-gray-400 leading-relaxed max-w-lg">
+                The DSMB has pre-specified authority to recommend stopping the trial for safety concerns or futility. While the alpha-spending design protects type I error, an unexpected safety signal from BCG (e.g. disseminated BCG infection) or clear futility at interim could halt the programme. A clear DSMB charter with pre-specified stopping rules mitigates ambiguity.
+              </div>
+            </td>
+            <td class="px-4 py-3.5"><span class="risk-low text-[11px] px-2 py-0.5 rounded-full">Low</span></td>
+            <td class="px-4 py-3.5"><span class="risk-critical text-[11px] px-2 py-0.5 rounded-full">Very High</span></td>
+            <td class="px-4 py-3.5 text-xs text-gray-400">Robust safety reporting; pre-specified futility rules; clear charter</td>
+            <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §1.4</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3.5">
+              <div class="text-sm text-gray-200">dMMR/MSI-H patient enrollment (if unstratified)</div>
+              <div class="drill-content text-xs text-gray-400 leading-relaxed max-w-lg">
+                Since 2015, MSI/dMMR status has become a central prognostic and predictive biomarker in colon cancer. Patients with MSI-H/dMMR tumours have better prognosis and respond differently to immunotherapy. If these patients are enrolled without stratification, the treatment effect estimate for DFS could be confounded. Modern FDA expectations require stratification or at minimum collection of MMR/MSI, RAS, and BRAF status.
+              </div>
+            </td>
+            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
+            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
+            <td class="px-4 py-3.5 text-xs text-gray-400">Mandatory dMMR testing pre-randomisation; stratification in RTSM</td>
+            <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Reg. Assess §3.2</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 5b: TECH CRO COMPARISON -->
+<!-- ============================================================ -->
+<section id="page-tech-cro" class="page-section">
+  
+  <!-- Hero metrics -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-up">
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Ops Cost Reduction</div>
+      <div class="text-2xl font-bold gradient-text">15–25%</div>
+      <div class="text-xs text-gray-400 mt-1">$6–15M saved vs traditional</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint Exec Summary</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Monitoring Gain</div>
+      <div class="text-2xl font-bold gradient-text">35–48%</div>
+      <div class="text-xs text-gray-400 mt-1">Productivity improvement</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">artezio.com</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Fewer Deviations</div>
+      <div class="text-2xl font-bold gradient-text">40–50%</div>
+      <div class="text-xs text-gray-400 mt-1">Protocol deviation reduction</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">artezio.com</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Prescreening Speed</div>
+      <div class="text-2xl font-bold gradient-text">96%</div>
+      <div class="text-xs text-gray-400 mt-1">Faster (43s vs 20min)</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">arxiv.org</span></div>
+    </div>
+  </div>
+
+  <!-- Explanation -->
+  <div class="bg-surface-700/40 border border-white/[0.04] rounded-xl p-6 mb-8 fade-up" style="animation-delay:0.05s">
+    <h3 class="text-base font-semibold text-gray-200 mb-3">Why Technology-Enabled CRO Matters for This Trial</h3>
+    <p class="text-sm text-gray-400 leading-relaxed mb-3">A technology-enabled CRO that owns its full clinical software stack (EDC, CTMS, eTMF, RTSM/IRT, safety, analytics) creates structural advantages over traditional CROs like IQVIA, ICON, or Parexel. Instead of licensing 20+ disparate third-party systems — which surveys show 99% of clinical operations leaders want to unify — an integrated platform eliminates manual data reconciliation, enables real-time risk signals, and reduces FTE overhead.</p>
+    <p class="text-sm text-gray-400 leading-relaxed">For the OncoVAX trial specifically, the unique autologous manufacturing workflow makes CTMS-integrated manufacturing tracking essential. Traditional CROs would typically manage the tumour-to-vaccine chain with spreadsheets. A tech CRO can track each patient's 35-day manufacturing window in real-time, integrated with site management and enrollment analytics. The table below compares each operational capability side-by-side.</p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §3–4, §6</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">s206.q4cdn.com (CTMS survey)</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">fda.gov (RBM guidance)</span>
+    </div>
+  </div>
+
+  <!-- Toggle view -->
+  <div class="flex items-center gap-2 mb-4">
+    <button onclick="setView('side')" class="toggle-btn active text-xs px-3 py-1.5 rounded-lg border border-white/[0.06] text-gray-400" data-view="side">Side-by-Side</button>
+    <button onclick="setView('tech')" class="toggle-btn text-xs px-3 py-1.5 rounded-lg border border-white/[0.06] text-gray-400" data-view="tech">Tech-Enabled Only</button>
+    <button onclick="setView('trad')" class="toggle-btn text-xs px-3 py-1.5 rounded-lg border border-white/[0.06] text-gray-400" data-view="trad">Traditional Only</button>
+  </div>
+
+  <!-- Comparison Table -->
+  <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up mb-8" style="animation-delay:0.1s">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm" id="cro-table">
+        <thead>
+          <tr class="border-b border-white/[0.06]">
+            <th class="text-left px-5 py-3.5 text-[11px] font-medium text-gray-500 uppercase tracking-wider w-44">Capability</th>
+            <th class="text-left px-4 py-3.5 text-[11px] font-medium text-gray-500 uppercase tracking-wider col-trad">Traditional CRO</th>
+            <th class="text-left px-4 py-3.5 text-[11px] font-medium text-gray-500 uppercase tracking-wider col-tech">Tech-Enabled CRO</th>
+            <th class="text-center px-3 py-3.5 text-[11px] font-medium text-gray-500 uppercase tracking-wider w-20">Edge</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/[0.03]">
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">EDC System</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Licensed 3rd party (Medidata Rave, Veeva Vault); per-patient fee; high integration complexity</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">Owned/built EDC; lower per-patient cost; seamless CTMS/eTMF/safety integration</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">CTMS Integration</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Separate from EDC; manual reconciliation; 99% of ops leaders see need to unify</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">Integrated CTMS-eTMF-EDC; single source of truth; 18–25% ops cost reduction</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">On-Site Monitoring</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">CRA-heavy; 1 per 4–6 sites; 25–30% of total budget</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">Risk-based; on-site only where triggers fire; centralised handles 70%+; saves $3–6M</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">Centralised Monitoring</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Basic capability; mostly triggered by on-site CRA observations</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">AI-driven; real-time anomaly detection; automated query generation; 35–48% productivity improvement</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">Enrollment Analytics</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Retrospective monthly reports; slow to identify underperformers</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">Real-time dashboard; screen failure rates; dropout prediction; 6–12 months faster</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">Patient Prescreening</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Manual chart review (~20 min per patient-trial combination)</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">AI-assisted (43 seconds per patient-trial combination — 96% faster)</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">Data Management</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Manual query resolution; 100% SDV on critical data</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">Automated queries; risk-based SDV; CDISC from day 1 (60% resource reduction, 70–90% at start-up)</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">Deviation Detection</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Post-event reporting; weekly data reviews</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">Real-time automated detection; RBQM triggers; 40–50% fewer deviations</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">Manufacturing Tracker</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Separate spreadsheet / manual system</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">CTMS-integrated: resection → collection → shipping → manufacturing → release → injection</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-red-500/20 text-red-400 text-[10px] leading-5 font-bold">!</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">Regulatory Writing</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Manual; MS Word documents</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">AI-assisted module drafting; auto-populated from EDC/CTMS data; faster BLA prep</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">Scalability</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">FTE-based; scales linearly with trial size</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">Productised platform; scales non-linearly; same system for 1 or 100 sites</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+          <tr class="drill-row" onclick="toggleDrill(this)">
+            <td class="px-5 py-3 text-sm text-gray-200 font-medium">Sponsor Transparency</td>
+            <td class="px-4 py-3 text-xs text-gray-400 col-trad">Periodic reports; batched data access</td>
+            <td class="px-4 py-3 text-xs text-gray-300 col-tech">Real-time data access; sponsor dashboard; live trial metrics</td>
+            <td class="px-3 py-3 text-center"><span class="inline-block w-5 h-5 rounded-full bg-leaf-500/20 text-leaf-400 text-xs leading-5">✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-5 py-3 border-t border-white/[0.04] text-xs text-gray-500">
+      All capabilities sourced from Operational Blueprint §3–4, §6. Monitoring cost data: pharmaphorum.com, fda.gov. CTMS survey: s206.q4cdn.com. CDISC data: en.wikipedia.org (CDISC consortium). Prescreening: arxiv.org. Productivity gains: artezio.com. Manufacturing tracker is flagged as uniquely critical (!) for autologous products.
+    </div>
+  </div>
+
+  <!-- Performance Summary -->
+  <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.15s">
+    <div class="px-5 py-4 border-b border-white/[0.04]">
+      <h3 class="text-sm font-semibold text-gray-200">Performance Summary — Tech vs Traditional</h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-white/[0.04]">
+            <th class="text-left px-5 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Metric</th>
+            <th class="text-left px-4 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Traditional</th>
+            <th class="text-left px-4 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Tech-Enabled</th>
+            <th class="text-right px-5 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Source</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/[0.03]">
+          <tr class="drill-row" onclick="toggleDrill(this)"><td class="px-5 py-3 text-gray-200">On-site monitoring cost</td><td class="px-4 py-3 text-xs text-gray-400">~$12–15M (30–35% of budget)</td><td class="px-4 py-3 text-xs text-leaf-300 font-medium">~$6–9M (50% reduction via RBM)</td><td class="px-5 py-3 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §6.1</span></td></tr>
+          <tr class="drill-row" onclick="toggleDrill(this)"><td class="px-5 py-3 text-gray-200">Monitoring productivity</td><td class="px-4 py-3 text-xs text-gray-400">Baseline</td><td class="px-4 py-3 text-xs text-leaf-300 font-medium">35–48% better</td><td class="px-5 py-3 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">artezio.com</span></td></tr>
+          <tr class="drill-row" onclick="toggleDrill(this)"><td class="px-5 py-3 text-gray-200">Protocol deviations</td><td class="px-4 py-3 text-xs text-gray-400">Baseline</td><td class="px-4 py-3 text-xs text-leaf-300 font-medium">40–50% fewer</td><td class="px-5 py-3 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">artezio.com</span></td></tr>
+          <tr class="drill-row" onclick="toggleDrill(this)"><td class="px-5 py-3 text-gray-200">Enrollment speed</td><td class="px-4 py-3 text-xs text-gray-400">Baseline</td><td class="px-4 py-3 text-xs text-leaf-300 font-medium">6–12 months faster completion</td><td class="px-5 py-3 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint Exec</span></td></tr>
+          <tr class="drill-row" onclick="toggleDrill(this)"><td class="px-5 py-3 text-gray-200">Total operational saving</td><td class="px-4 py-3 text-xs text-gray-400">—</td><td class="px-4 py-3 text-xs text-leaf-300 font-medium">$6–15M (15–25% reduction)</td><td class="px-5 py-3 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint Exec</span></td></tr>
+          <tr class="drill-row" onclick="toggleDrill(this)"><td class="px-5 py-3 text-gray-200">Data management saving</td><td class="px-4 py-3 text-xs text-gray-400">—</td><td class="px-4 py-3 text-xs text-leaf-300 font-medium">$450–880k per trial</td><td class="px-5 py-3 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">artezio.com</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 5c: COST STRUCTURE -->
+<!-- ============================================================ -->
+<section id="page-cost-savings" class="page-section">
+  
+  <!-- Hero metrics -->
+  <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8 fade-up">
+    <div class="bg-surface-700/60 border border-leaf-500/10 rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Tech CRO Saving</div>
+      <div class="text-3xl font-bold gradient-text">~$10M</div>
+      <div class="text-xs text-gray-400 mt-1">$6–15M range · 15–25% reduction</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint Exec Summary</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-leaf-500/10 rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Central Estimate (Tech CRO)</div>
+      <div class="text-3xl font-bold text-gray-100">~$52M</div>
+      <div class="text-xs text-gray-400 mt-1">vs ~$62M traditional</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §5.2</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-leaf-500/10 rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Per-Patient (Tech CRO)</div>
+      <div class="text-3xl font-bold text-gray-100">~$88k</div>
+      <div class="text-xs text-gray-400 mt-1">vs ~$100k traditional</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §5.2</span></div>
+    </div>
+  </div>
+
+  <!-- Explanation -->
+  <div class="bg-surface-700/40 border border-white/[0.04] rounded-xl p-6 mb-8 fade-up" style="animation-delay:0.05s">
+    <h3 class="text-base font-semibold text-gray-200 mb-3">How the Cost Model Works</h3>
+    <p class="text-sm text-gray-400 leading-relaxed mb-3">No official Vaccinogen budget is publicly disclosed. The figures below are evidence-based models using published Phase III oncology cost benchmarks. Industry analyses report average Phase III oncology trial costs of approximately $50–60M, with per-patient costs commonly in the $40–60k+ range. For a 550-patient, single-country Phase IIIb adjuvant colon trial with a personalised autologous product, the plausible range is $40–70M including clinical operations and manufacturing.</p>
+    <p class="text-sm text-gray-400 leading-relaxed">The technology-enabled CRO model reduces costs primarily in three areas: (1) monitoring — risk-based monitoring cuts on-site visits by 30–50%, saving $3–6M; (2) data management — integrated CTMS-eTMF-EDC platforms eliminate reconciliation FTEs, saving $0.5–1.5M; and (3) timeline acceleration — faster enrollment analytics shorten the programme by 6–12 months, worth $8–22M in incremental NPV. Manufacturing and site payment costs are largely fixed regardless of CRO type.</p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">astuteanalytica.com (benchmark)</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">ncbi.nlm.nih.gov (per-patient)</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">pharmaphorum.com (monitoring %)</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-amber-500/10 text-amber-400 font-mono">Modelled — not sponsor figures</span>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6 mb-8">
+    <!-- Full Cost Breakdown -->
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.1s">
+      <div class="px-5 py-4 border-b border-white/[0.04]">
+        <h3 class="text-sm font-semibold text-gray-200">Full Cost Breakdown (N=550)</h3>
+        <p class="text-[11px] text-amber-400/70 mt-1">⚠ Modelled estimates, not sponsor-disclosed</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-white/[0.04]">
+            <th class="text-left px-5 py-2.5 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Category</th>
+            <th class="text-right px-3 py-2.5 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Traditional</th>
+            <th class="text-right px-3 py-2.5 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Tech CRO</th>
+            <th class="text-right px-5 py-2.5 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Saving</th>
+          </tr></thead>
+          <tbody class="divide-y divide-white/[0.03]">
+            <tr class="drill-row" onclick="toggleDrill(this)">
+              <td class="px-5 py-3">
+                <div class="text-sm text-gray-200">Site payments + patient costs</div>
+                <div class="drill-content text-xs text-gray-400 max-w-xs">Procedures, site staff, overhead, visits, labs, imaging. Calculated as 550 × $40–60k per patient. These costs are fixed regardless of CRO type since they represent direct clinical delivery at the investigator site.</div>
+              </td>
+              <td class="px-3 py-3 text-right text-xs text-gray-400 font-mono">$22–33M</td>
+              <td class="px-3 py-3 text-right text-xs text-gray-300 font-mono">$22–33M</td>
+              <td class="px-5 py-3 text-right text-xs text-gray-500">—</td>
+            </tr>
+            <tr class="drill-row" onclick="toggleDrill(this)">
+              <td class="px-5 py-3">
+                <div class="text-sm text-gray-200">Monitoring + CRO labour</div>
+                <div class="drill-content text-xs text-gray-400 max-w-xs">Traditionally 30–40% of total budget. Tech CRO applies risk-based monitoring — centralised monitoring handles 70%+ of data review, with on-site visits only triggered by risk signals. This cuts the monitoring burden roughly in half.</div>
+              </td>
+              <td class="px-3 py-3 text-right text-xs text-gray-400 font-mono">$10–18M</td>
+              <td class="px-3 py-3 text-right text-xs text-leaf-300 font-mono">$5–9M</td>
+              <td class="px-5 py-3 text-right text-xs text-leaf-400 font-mono font-medium">$3–6M</td>
+            </tr>
+            <tr class="drill-row" onclick="toggleDrill(this)">
+              <td class="px-5 py-3">
+                <div class="text-sm text-gray-200">Data management + statistics</div>
+                <div class="drill-content text-xs text-gray-400 max-w-xs">Typically 10–15% of budget. Integrated EDC with automated queries, risk-based SDV, and CDISC standards from day 1 reduce resource requirements by up to 60% overall and 70–90% at programme start-up.</div>
+              </td>
+              <td class="px-3 py-3 text-right text-xs text-gray-400 font-mono">$4–8M</td>
+              <td class="px-3 py-3 text-right text-xs text-leaf-300 font-mono">$2.5–5M</td>
+              <td class="px-5 py-3 text-right text-xs text-leaf-400 font-mono font-medium">$0.5–1.5M</td>
+            </tr>
+            <tr class="drill-row" onclick="toggleDrill(this)">
+              <td class="px-5 py-3">
+                <div class="text-sm text-gray-200">Regulatory ops + quality</div>
+                <div class="drill-content text-xs text-gray-400 max-w-xs">5–10% of budget. AI-assisted regulatory writing and auto-populated submission modules from EDC/CTMS data provide moderate savings, particularly for BLA preparation.</div>
+              </td>
+              <td class="px-3 py-3 text-right text-xs text-gray-400 font-mono">$3–5M</td>
+              <td class="px-3 py-3 text-right text-xs text-leaf-300 font-mono">$2.5–4M</td>
+              <td class="px-5 py-3 text-right text-xs text-leaf-400 font-mono font-medium">$0.5–1M</td>
+            </tr>
+            <tr class="drill-row" onclick="toggleDrill(this)">
+              <td class="px-5 py-3">
+                <div class="text-sm text-gray-200">Autologous manufacturing + logistics</div>
+                <div class="drill-content text-xs text-gray-400 max-w-xs">By analogy to other personalised vaccines and DC products with per-treatment costs of $20–50k+, a conservative estimate for 550 patients is $10–25M. Manufacturing cost is not reduced by CRO technology since it depends on the CDMO.</div>
+              </td>
+              <td class="px-3 py-3 text-right text-xs text-gray-400 font-mono">$10–25M</td>
+              <td class="px-3 py-3 text-right text-xs text-gray-300 font-mono">$10–25M</td>
+              <td class="px-5 py-3 text-right text-xs text-gray-500">—</td>
+            </tr>
+            <tr class="drill-row" onclick="toggleDrill(this)">
+              <td class="px-5 py-3">
+                <div class="text-sm text-gray-200">Technology platform</div>
+                <div class="drill-content text-xs text-gray-400 max-w-xs">EDC, CTMS, eTMF, IRT, analytics. Traditional CROs pay 3rd party licence fees ($2–4M). A tech CRO with an owned stack has lower marginal costs per additional study.</div>
+              </td>
+              <td class="px-3 py-3 text-right text-xs text-gray-400 font-mono">$2–4M</td>
+              <td class="px-3 py-3 text-right text-xs text-leaf-300 font-mono">$1–2M</td>
+              <td class="px-5 py-3 text-right text-xs text-leaf-400 font-mono font-medium">$0.5–1M</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="border-t-2 border-white/[0.08]">
+              <td class="px-5 py-3 text-sm font-semibold text-gray-100">TOTAL</td>
+              <td class="px-3 py-3 text-right text-sm font-mono font-semibold text-gray-300">$51–93M</td>
+              <td class="px-3 py-3 text-right text-sm font-mono font-semibold text-leaf-400">$43–78M</td>
+              <td class="px-5 py-3 text-right text-sm font-mono font-semibold text-leaf-400">$6–15M</td>
+            </tr>
+            <tr class="border-t border-white/[0.04]">
+              <td class="px-5 py-2.5 text-xs text-gray-400">Central Estimate</td>
+              <td class="px-3 py-2.5 text-right text-xs font-mono text-gray-400">~$62M</td>
+              <td class="px-3 py-2.5 text-right text-xs font-mono text-leaf-300">~$52M</td>
+              <td class="px-5 py-2.5 text-right text-xs font-mono text-leaf-400">~$10M</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="px-5 py-3 border-t border-white/[0.04] text-[10px] text-gray-500">
+        Sources: astuteanalytica.com (benchmark costs), ncbi.nlm.nih.gov (per-patient), abacum.ai (budget %), pharmaphorum.com (monitoring %), pmarketresearch.com (manufacturing analogy), sec.gov (OncoVAX cost comparison), linkedin.com (monitoring budget), artezio.com (savings data), zipdo.co (digital transformation).
+      </div>
+    </div>
+
+    <!-- Per-Patient + Cost Reduction -->
+    <div class="space-y-6">
+      <!-- Per-Patient -->
+      <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.12s">
+        <div class="px-5 py-4 border-b border-white/[0.04]">
+          <h3 class="text-sm font-semibold text-gray-200">Per-Patient Cost Breakdown</h3>
+        </div>
+        <div class="p-5 space-y-3">
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs text-gray-400">Direct clinical costs</span>
+              <span class="text-xs text-gray-300 font-mono">$40–60k</span>
+            </div>
+            <div class="h-2 bg-surface-500 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gray-500" style="width:55%"></div></div>
+            <div class="text-[10px] text-gray-500 mt-0.5">Same for both CRO types (fixed site costs)</div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs text-gray-400">Monitoring allocation</span>
+              <div class="flex gap-3">
+                <span class="text-xs text-gray-500 font-mono line-through">$18–33k</span>
+                <span class="text-xs text-leaf-300 font-mono">$9–16k</span>
+              </div>
+            </div>
+            <div class="h-2 bg-surface-500 rounded-full overflow-hidden flex">
+              <div class="h-full rounded-l-full bg-leaf-500/60" style="width:18%"></div>
+              <div class="h-full bg-leaf-500/20" style="width:15%"></div>
+            </div>
+            <div class="text-[10px] text-leaf-400 mt-0.5">~50% reduction via RBM</div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs text-gray-400">Manufacturing + logistics</span>
+              <span class="text-xs text-gray-300 font-mono">$18–45k</span>
+            </div>
+            <div class="h-2 bg-surface-500 rounded-full overflow-hidden"><div class="h-full rounded-full bg-amber-500/50" style="width:38%"></div></div>
+            <div class="text-[10px] text-gray-500 mt-0.5">Fixed — depends on CDMO, not CRO</div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs text-gray-400">Data management + stats</span>
+              <div class="flex gap-3">
+                <span class="text-xs text-gray-500 font-mono line-through">$7–15k</span>
+                <span class="text-xs text-leaf-300 font-mono">$4.5–9k</span>
+              </div>
+            </div>
+            <div class="h-2 bg-surface-500 rounded-full overflow-hidden flex">
+              <div class="h-full rounded-l-full bg-leaf-500/60" style="width:10%"></div>
+              <div class="h-full bg-leaf-500/20" style="width:6%"></div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/[0.06] flex justify-between items-center">
+            <span class="text-sm font-medium text-gray-200">Total per patient</span>
+            <div class="flex items-center gap-3">
+              <span class="text-sm text-gray-500 font-mono line-through">~$100k</span>
+              <span class="text-sm text-leaf-400 font-mono font-semibold">~$88k</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cost Reduction Opportunities -->
+      <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.15s">
+        <div class="px-5 py-4 border-b border-white/[0.04]">
+          <h3 class="text-sm font-semibold text-gray-200">Cost Reduction Opportunities (Ranked)</h3>
+        </div>
+        <div class="divide-y divide-white/[0.03]">
+          <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <span class="text-lg font-bold text-leaf-400 font-mono w-6">1</span>
+                <div>
+                  <div class="text-sm text-gray-200">Timeline acceleration</div>
+                  <div class="text-[11px] text-gray-500">Faster enrollment → earlier readout</div>
+                </div>
+              </div>
+              <span class="text-sm font-mono text-leaf-400 font-semibold">$8–22M NPV</span>
+            </div>
+            <div class="drill-content text-xs text-gray-400 ml-9">Real-time site performance dashboard and predictive dropout modelling shorten enrollment by 6–12 months, moving primary readout forward. The NPV figure represents the value of earlier commercial access and reduced capital cost of delay. <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">artezio.com</span></div>
+          </div>
+          <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <span class="text-lg font-bold text-leaf-400 font-mono w-6">2</span>
+                <div>
+                  <div class="text-sm text-gray-200">Risk-based monitoring</div>
+                  <div class="text-[11px] text-gray-500">Cut on-site visits 30–50%</div>
+                </div>
+              </div>
+              <span class="text-sm font-mono text-leaf-400 font-semibold">$3–6M</span>
+            </div>
+            <div class="drill-content text-xs text-gray-400 ml-9">Centralised monitoring + AI deviation detection triggers on-site only when needed. On-site monitoring normally consumes 25–30% of total trial costs. <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">pharmaphorum.com, Blueprint §6.1</span></div>
+          </div>
+          <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <span class="text-lg font-bold text-leaf-400 font-mono w-6">3</span>
+                <div>
+                  <div class="text-sm text-gray-200">Integrated CTMS-eTMF-EDC</div>
+                  <div class="text-[11px] text-gray-500">Eliminate reconciliation FTEs</div>
+                </div>
+              </div>
+              <span class="text-sm font-mono text-leaf-400 font-semibold">$1–3M</span>
+            </div>
+            <div class="drill-content text-xs text-gray-400 ml-9">Owned stack provides 18–25% total ops cost reduction per industry estimates. Eliminates manual reconciliation between disparate systems that most organisations run (20+ systems typical). <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">artezio.com, s206.q4cdn.com</span></div>
+          </div>
+          <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <span class="text-lg font-bold text-leaf-400 font-mono w-6">4</span>
+                <div>
+                  <div class="text-sm text-gray-200">CDISC from day 1</div>
+                  <div class="text-[11px] text-gray-500">Cut start-up + submission prep</div>
+                </div>
+              </div>
+              <span class="text-sm font-mono text-leaf-400 font-semibold">$0.5–1.5M</span>
+            </div>
+            <div class="drill-content text-xs text-gray-400 ml-9">60% resource reduction overall; 70–90% reduction at start-up when CDISC standards are embedded from day one rather than retrofitted. <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">en.wikipedia.org (CDISC)</span></div>
+          </div>
+          <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <span class="text-lg font-bold text-leaf-400 font-mono w-6">5</span>
+                <div>
+                  <div class="text-sm text-gray-200">AI-assisted prescreening</div>
+                  <div class="text-[11px] text-gray-500">43 seconds vs 20 min per patient</div>
+                </div>
+              </div>
+              <span class="text-sm font-mono text-leaf-400 font-semibold">$0.3–0.8M</span>
+            </div>
+            <div class="drill-content text-xs text-gray-400 ml-9">Reduces failed screen rate and CRA time on eligibility assessment. Research demonstrates AI prescreening cuts per-patient time from ~20 minutes to 43 seconds. <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">arxiv.org</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.2s">
+    <div class="px-5 py-4 border-b border-white/[0.04]">
+      <h3 class="text-sm font-semibold text-gray-200">Trial Timeline & Key Milestones</h3>
+    </div>
+    <div class="p-5">
+      <div class="relative">
+        <!-- Timeline bar -->
+        <div class="absolute top-4 left-0 right-0 h-0.5 bg-surface-500"></div>
+        <div class="flex justify-between relative">
+          <div class="flex flex-col items-center text-center w-28">
+            <div class="w-3 h-3 rounded-full bg-leaf-500 border-2 border-surface-700 z-10 mb-2"></div>
+            <div class="text-xs font-medium text-gray-200">Aug 2026</div>
+            <div class="text-[10px] text-gray-500 mt-0.5">FPI</div>
+            <div class="text-[9px] text-leaf-400 font-mono mt-1">triallayer.com</div>
+          </div>
+          <div class="flex flex-col items-center text-center w-28">
+            <div class="w-3 h-3 rounded-full bg-amber-500 border-2 border-surface-700 z-10 mb-2"></div>
+            <div class="text-xs font-medium text-gray-200">Late 2028</div>
+            <div class="text-[10px] text-gray-500 mt-0.5">LPI</div>
+            <div class="text-[9px] text-blue-400 font-mono mt-1">Projection</div>
+          </div>
+          <div class="flex flex-col items-center text-center w-28">
+            <div class="w-3 h-3 rounded-full bg-purple-500 border-2 border-surface-700 z-10 mb-2"></div>
+            <div class="text-xs font-medium text-gray-200">~2030–31</div>
+            <div class="text-[10px] text-gray-500 mt-0.5">Interim</div>
+            <div class="text-[9px] text-blue-400 font-mono mt-1">Projection</div>
+          </div>
+          <div class="flex flex-col items-center text-center w-28">
+            <div class="w-3 h-3 rounded-full bg-cyan-500 border-2 border-surface-700 z-10 mb-2"></div>
+            <div class="text-xs font-medium text-gray-200">2031+</div>
+            <div class="text-[10px] text-gray-500 mt-0.5">BLA (Rolling)</div>
+            <div class="text-[9px] text-leaf-400 font-mono mt-1">Reg. Assess §5.4</div>
+          </div>
+          <div class="flex flex-col items-center text-center w-28">
+            <div class="w-3 h-3 rounded-full bg-blue-500 border-2 border-surface-700 z-10 mb-2"></div>
+            <div class="text-xs font-medium text-gray-200">~2032–33</div>
+            <div class="text-[10px] text-gray-500 mt-0.5">Primary DFS</div>
+            <div class="text-[9px] text-leaf-400 font-mono mt-1">vaccinogentx.com</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-6 p-3 rounded-lg bg-leaf-500/5 border border-leaf-500/10">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-leaf-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="text-xs text-leaf-300">Tech-enabled CRO could accelerate LPI by 6–12 months through faster enrollment analytics, worth $8–22M incremental NPV.</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono whitespace-nowrap">Blueprint Exec</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 5d: SITE STRATEGY -->
+<!-- ============================================================ -->
+<section id="page-site-strategy" class="page-section">
+  
+  <!-- Hero metrics -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-up">
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Target Sites</div>
+      <div class="text-2xl font-bold text-gray-100">20–40</div>
+      <div class="text-xs text-gray-400 mt-1">Estimated for accrual target</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 font-mono">Inference from accrual rate</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Current Sites</div>
+      <div class="text-2xl font-bold text-amber-400">1</div>
+      <div class="text-xs text-gray-400 mt-1">Halifax Health, Port Orange FL</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">patlynk.com</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Site Mix</div>
+      <div class="text-2xl font-bold text-gray-100">40/60</div>
+      <div class="text-xs text-gray-400 mt-1">Academic / community split</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §2.2</span></div>
+    </div>
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl p-5 card-hover">
+      <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">FPI Target</div>
+      <div class="text-2xl font-bold text-gray-100">Aug 1, 2026</div>
+      <div class="text-xs text-gray-400 mt-1">First patient in</div>
+      <div class="mt-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">triallayer.com</span></div>
+    </div>
+  </div>
+
+  <!-- Explanation -->
+  <div class="bg-surface-700/40 border border-white/[0.04] rounded-xl p-6 mb-8 fade-up" style="animation-delay:0.05s">
+    <h3 class="text-base font-semibold text-gray-200 mb-3">Site Strategy Rationale</h3>
+    <p class="text-sm text-gray-400 leading-relaxed mb-3">Site selection for this trial must balance three competing priorities: sufficient colorectal surgery volume to meet accrual targets, geographic diversity to satisfy FDA diversity guidance, and operational capability to handle the autologous manufacturing logistics chain. Each site must be able to collect tumour specimens immediately post-resection, maintain validated cold-chain shipping, and have staff trained in intradermal injection technique.</p>
+    <p class="text-sm text-gray-400 leading-relaxed">Additionally, sites selected for the trial represent a natural commercial launch network if OncoVAX receives approval. High-CRC-incidence states (Southeast, Midwest, Texas, Northeast) should be prioritised, alongside 3–5 leading academic colorectal oncology centres for credibility. The current US-only footprint could potentially be expanded to ex-US sites for enrollment acceleration and EMA regulatory optionality.</p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §2.2</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">Commercialisation Strategy PDF</span>
+      <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">Competitive Intel §6.1 (CRC incidence)</span>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6 mb-8">
+    <!-- Site Selection Criteria -->
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.1s">
+      <div class="px-5 py-4 border-b border-white/[0.04]">
+        <h3 class="text-sm font-semibold text-gray-200">Site Selection Criteria</h3>
+      </div>
+      <div class="divide-y divide-white/[0.03]">
+        <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+          <div class="flex items-start justify-between">
+            <div class="flex items-start gap-3">
+              <span class="risk-critical text-[10px] px-1.5 py-0.5 rounded-full mt-0.5">Required</span>
+              <div><div class="text-sm text-gray-200">Colorectal surgery volume</div><div class="text-[11px] text-gray-500">≥50 Stage II colon resections/year (est.)</div></div>
+            </div>
+            <svg class="w-3.5 h-3.5 text-gray-500 mt-1 drill-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          </div>
+          <div class="drill-content text-xs text-gray-400 ml-16">Need adequate patient pool to meet the 18–23 patients/month accrual target across the site network. Industry data shows 30% of sites in typical trials enroll zero subjects, so volume thresholds are essential. <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">pharmavoice.com, Blueprint §2.2</span></div>
+        </div>
+        <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+          <div class="flex items-start gap-3">
+            <span class="risk-critical text-[10px] px-1.5 py-0.5 rounded-full mt-0.5">Required</span>
+            <div><div class="text-sm text-gray-200">GCP compliance</div><div class="text-[11px] text-gray-500">Documented GCP training for all staff</div></div>
+          </div>
+        </div>
+        <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+          <div class="flex items-start gap-3">
+            <span class="risk-high text-[10px] px-1.5 py-0.5 rounded-full mt-0.5">Preferred</span>
+            <div><div class="text-sm text-gray-200">Central IRB infrastructure</div><div class="text-[11px] text-gray-500">Faster activation; reduced per-site regulatory burden</div></div>
+          </div>
+        </div>
+        <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+          <div class="flex items-start gap-3">
+            <span class="risk-high text-[10px] px-1.5 py-0.5 rounded-full mt-0.5">Recommended</span>
+            <div><div class="text-sm text-gray-200">Academic + community mix</div><div class="text-[11px] text-gray-500">40% academic (credibility) / 60% community (volume)</div></div>
+          </div>
+        </div>
+        <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+          <div class="flex items-start gap-3">
+            <span class="risk-high text-[10px] px-1.5 py-0.5 rounded-full mt-0.5">Required</span>
+            <div><div class="text-sm text-gray-200">Geographic diversity</div><div class="text-[11px] text-gray-500">Multiple US states for DEI requirements + FDA diversity guidance</div></div>
+          </div>
+        </div>
+        <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
+          <div class="flex items-start gap-3">
+            <span class="risk-medium text-[10px] px-1.5 py-0.5 rounded-full mt-0.5">Monitor</span>
+            <div><div class="text-sm text-gray-200">T4 patient proportion</div><div class="text-[11px] text-gray-500">Sites with predominantly T4 patients create control arm issue</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Autologous Logistics Requirements -->
+    <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.12s">
+      <div class="px-5 py-4 border-b border-white/[0.04]">
+        <h3 class="text-sm font-semibold text-gray-200">Per-Site Manufacturing Logistics Requirements</h3>
+      </div>
+      <div class="divide-y divide-white/[0.03]">
+        <div class="px-5 py-3 flex items-start gap-3">
+          <span class="risk-critical text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">Critical</span>
+          <div><div class="text-sm text-gray-200">Tumour collection SOP</div><div class="text-[11px] text-gray-500">Standardised collection protocol; temperature-controlled specimen containers</div></div>
+        </div>
+        <div class="px-5 py-3 flex items-start gap-3">
+          <span class="risk-critical text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">Critical</span>
+          <div><div class="text-sm text-gray-200">Cold-chain shipping agreement</div><div class="text-[11px] text-gray-500">Validated shipping containers; same/next-day courier to central GMP facility</div></div>
+        </div>
+        <div class="px-5 py-3 flex items-start gap-3">
+          <span class="risk-critical text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">Critical</span>
+          <div><div class="text-sm text-gray-200">35-day window tracking</div><div class="text-[11px] text-gray-500">Site must notify manufacturing facility at time of surgery; CRO tracks from Day 0</div></div>
+        </div>
+        <div class="px-5 py-3 flex items-start gap-3">
+          <span class="risk-high text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">High</span>
+          <div><div class="text-sm text-gray-200">Injection-trained staff</div><div class="text-[11px] text-gray-500">Intradermal injection technique training (different from IV administration)</div></div>
+        </div>
+        <div class="px-5 py-3 flex items-start gap-3">
+          <span class="risk-high text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">High</span>
+          <div><div class="text-sm text-gray-200">Return logistics</div><div class="text-[11px] text-gray-500">Manufactured product returned to site; cold-chain maintained throughout</div></div>
+        </div>
+        <div class="px-5 py-3 flex items-start gap-3">
+          <span class="risk-medium text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">Recommended</span>
+          <div><div class="text-sm text-gray-200">Biorepository capability</div><div class="text-[11px] text-gray-500">Optional: ctDNA blood collection and storage for proposed biomarker programme</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Site Activation Gantt -->
+  <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up mb-8" style="animation-delay:0.15s">
+    <div class="px-5 py-4 border-b border-white/[0.04]">
+      <h3 class="text-sm font-semibold text-gray-200">Site Activation Timeline</h3>
+    </div>
+    <div class="p-5 overflow-x-auto">
+      <div class="min-w-[700px]">
+        <!-- Gantt header -->
+        <div class="grid grid-cols-12 gap-1 text-[10px] text-gray-500 font-mono mb-3 pl-48">
+          <div>Q4'25</div><div></div><div></div><div>Q1'26</div><div></div><div></div><div>Q2'26</div><div></div><div></div><div>Q3'26</div><div></div><div></div>
+        </div>
+        <!-- Gantt rows -->
+        <div class="space-y-2">
+          <div class="flex items-center gap-3">
+            <div class="w-44 text-xs text-gray-400 text-right flex-shrink-0">Site ID + feasibility</div>
+            <div class="flex-1 grid grid-cols-12 gap-1">
+              <div class="col-span-3 h-6 rounded bg-leaf-500/20 border border-leaf-500/30 flex items-center justify-center text-[10px] text-leaf-300">3 months</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-44 text-xs text-gray-400 text-right flex-shrink-0">Site selection (final)</div>
+            <div class="flex-1 grid grid-cols-12 gap-1">
+              <div class="col-start-3 col-span-2 h-6 rounded bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-[10px] text-blue-300">2 mo</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-44 text-xs text-gray-400 text-right flex-shrink-0">Contract + budget</div>
+            <div class="flex-1 grid grid-cols-12 gap-1">
+              <div class="col-start-4 col-span-3 h-6 rounded bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-[10px] text-purple-300">3 months</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-44 text-xs text-gray-400 text-right flex-shrink-0">IRB submissions</div>
+            <div class="flex-1 grid grid-cols-12 gap-1">
+              <div class="col-start-6 col-span-4 h-6 rounded bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-[10px] text-amber-300">2–4 months</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-44 text-xs text-gray-400 text-right flex-shrink-0">SIVs + training</div>
+            <div class="flex-1 grid grid-cols-12 gap-1">
+              <div class="col-start-7 col-span-3 h-6 rounded bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-[10px] text-cyan-300">2–3 months</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-44 text-xs text-gray-400 text-right flex-shrink-0">First Patient In</div>
+            <div class="flex-1 grid grid-cols-12 gap-1">
+              <div class="col-start-10 col-span-1 h-6 rounded bg-leaf-500/30 border border-leaf-500/50 flex items-center justify-center">
+                <div class="w-2 h-2 bg-leaf-400 rounded-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="px-5 py-2 border-t border-white/[0.04] text-[10px] text-gray-500">
+      Timeline data from Operational Blueprint §2.2 and trial registry. FPI target: triallayer.com.
+    </div>
+  </div>
+
+  <!-- Technology Stack -->
+  <div class="bg-surface-700/60 border border-white/[0.05] rounded-xl overflow-hidden card-hover fade-up" style="animation-delay:0.2s">
+    <div class="px-5 py-4 border-b border-white/[0.04]">
+      <h3 class="text-sm font-semibold text-gray-200">Technology Stack Summary</h3>
+      <p class="text-xs text-gray-500 mt-1">Systems required for trial execution — compared between CRO models</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="border-b border-white/[0.04]">
+          <th class="text-left px-5 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">System</th>
+          <th class="text-left px-4 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Purpose</th>
+          <th class="text-left px-4 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Tech CRO</th>
+          <th class="text-left px-5 py-3 text-[11px] font-medium text-gray-500 uppercase tracking-wider">Traditional CRO</th>
+        </tr></thead>
+        <tbody class="divide-y divide-white/[0.03]">
+          <tr><td class="px-5 py-2.5 text-gray-200">EDC</td><td class="px-4 py-2.5 text-xs text-gray-400">Primary data collection</td><td class="px-4 py-2.5 text-xs text-leaf-300">Owned, integrated</td><td class="px-5 py-2.5 text-xs text-gray-500">Medidata Rave / Veeva (licensed)</td></tr>
+          <tr><td class="px-5 py-2.5 text-gray-200">CTMS</td><td class="px-4 py-2.5 text-xs text-gray-400">Site + trial management</td><td class="px-4 py-2.5 text-xs text-leaf-300">Integrated with EDC/eTMF</td><td class="px-5 py-2.5 text-xs text-gray-500">Oracle / Veeva (separate)</td></tr>
+          <tr><td class="px-5 py-2.5 text-gray-200">eTMF</td><td class="px-4 py-2.5 text-xs text-gray-400">Trial Master File</td><td class="px-4 py-2.5 text-xs text-leaf-300">Auto-populated from CTMS/EDC</td><td class="px-5 py-2.5 text-xs text-gray-500">Manual, often separate</td></tr>
+          <tr><td class="px-5 py-2.5 text-gray-200">RTSM/IRT</td><td class="px-4 py-2.5 text-xs text-gray-400">Randomisation + treatment</td><td class="px-4 py-2.5 text-xs text-leaf-300">Integrated, real-time</td><td class="px-5 py-2.5 text-xs text-gray-500">BioClinica / Almac (3rd party)</td></tr>
+          <tr><td class="px-5 py-2.5 text-gray-200">Safety</td><td class="px-4 py-2.5 text-xs text-gray-400">AE/SAE + MedWatch</td><td class="px-4 py-2.5 text-xs text-leaf-300">Integrated with EDC</td><td class="px-5 py-2.5 text-xs text-gray-500">Argus / IMPACT (separate)</td></tr>
+          <tr><td class="px-5 py-2.5 text-gray-200">RBQM</td><td class="px-4 py-2.5 text-xs text-gray-400">Centralised monitoring</td><td class="px-4 py-2.5 text-xs text-leaf-300">AI-driven, real-time</td><td class="px-5 py-2.5 text-xs text-gray-500">Periodic manual review</td></tr>
+          <tr><td class="px-5 py-2.5 text-gray-200">Analytics</td><td class="px-4 py-2.5 text-xs text-gray-400">Enrollment + site performance</td><td class="px-4 py-2.5 text-xs text-leaf-300">Real-time sponsor dashboard</td><td class="px-5 py-2.5 text-xs text-gray-500">Monthly reports</td></tr>
+          <tr><td class="px-5 py-2.5 text-gray-200">ePRO</td><td class="px-4 py-2.5 text-xs text-gray-400">Patient-reported outcomes</td><td class="px-4 py-2.5 text-xs text-leaf-300">Mobile app, push notifications</td><td class="px-5 py-2.5 text-xs text-gray-500">Paper or basic electronic</td></tr>
+          <tr class="bg-red-500/[0.03]"><td class="px-5 py-2.5 text-gray-200 font-medium">Mfg Tracker</td><td class="px-4 py-2.5 text-xs text-red-300">Tumour-to-vaccine chain</td><td class="px-4 py-2.5 text-xs text-leaf-300 font-medium">CTMS-integrated (unique)</td><td class="px-5 py-2.5 text-xs text-gray-500">Manual spreadsheet</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-5 py-2 border-t border-white/[0.04] text-[10px] text-gray-500">
+      Source: Operational Blueprint §3. Manufacturing tracker row highlighted — uniquely critical for autologous product trials.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="border-t border-white/[0.04] mt-8">
+  <div class="max-w-[1440px] mx-auto px-6 py-6">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <div class="text-xs text-gray-500">Leaf Intelligence · OncoVAX Phase IIIb Operational Analysis</div>
+        <div class="text-[10px] text-gray-600 mt-1">Tab 5 — Operations. All data sourced from project knowledge base. Modelled figures are evidence-based estimates, not sponsor-disclosed.</div>
+      </div>
+      <div class="text-[10px] text-gray-600">
+        Report generated March 2026 · Sources verified against: Operational Blueprint, Viability Stress Test, Regulatory Assessment, Commercialisation Strategy
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== UNVERIFIED FIGURES ===================== -->
+<div class="max-w-[1440px] mx-auto px-6 pb-8">
+  <details class="bg-amber-500/[0.04] border border-amber-500/10 rounded-xl overflow-hidden">
+    <summary class="px-5 py-3 text-xs text-amber-400 cursor-pointer hover:bg-amber-500/[0.03]">
+      ⚠ Figures with limited or inferred sourcing (click to expand)
+    </summary>
+    <div class="px-5 py-4 text-xs text-gray-400 space-y-2 border-t border-amber-500/10">
+      <div><strong class="text-gray-300">Target site count (20–40):</strong> Inferred from accrual rate of 18–23 patients/month and typical per-site enrollment capacity. No exact target disclosed by sponsor.</div>
+      <div><strong class="text-gray-300">Accrual window (24–30 months):</strong> Operational projection based on 550 patients at 18–23/month. No registry-specified accrual duration found.</div>
+      <div><strong class="text-gray-300">HR 0.6–0.7 / Power 80–90%:</strong> Statistical inference from sample size and Phase IIIa data. No explicit power assumptions in public registry or company webpages.</div>
+      <div><strong class="text-gray-300">All cost figures ($40–70M total, per-patient, category breakdowns):</strong> Evidence-based model using published benchmarks (astuteanalytica.com, ncbi.nlm.nih.gov, abacum.ai). No official Vaccinogen budget publicly disclosed.</div>
+      <div><strong class="text-gray-300">Manufacturing cost ($10–25M):</strong> Analogy to DC products and personalised vaccines (pmarketresearch.com). No OncoVAX-specific COGS disclosed.</div>
+      <div><strong class="text-gray-300">$8–22M NPV from timeline acceleration:</strong> Cited from CTMS/RBQM vendor publications (artezio.com). Vendor-sourced figure; not independently validated.</div>
+      <div><strong class="text-gray-300">Site surgery volume (≥50/year):</strong> Estimated from accrual requirements. No sponsor threshold disclosed.</div>
+      <div><strong class="text-gray-300">Manufacturing/logistics failure risk probability:</strong> Qualitative assessment from Viability Stress Test. No quantitative probability data available.</div>
+    </div>
+  </details>
+</div>
+
+<script>
+// Sub-navigation page switching
+function showPage(pageId) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.subnav-item').forEach(s => s.classList.remove('active'));
+  
+  document.getElementById('page-' + pageId).classList.add('active');
+  document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+}
+
+// Drilldown toggle
+function toggleDrill(row) {
+  const content = row.querySelector('.drill-content');
+  const chevron = row.querySelector('.drill-chevron');
+  if (content) {
+    content.classList.toggle('open');
+    if (chevron) chevron.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+  }
+}
+
+// CRO comparison view toggle
+function setView(view) {
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-view="${view}"]`).classList.add('active');
+  
+  const tradCols = document.querySelectorAll('.col-trad');
+  const techCols = document.querySelectorAll('.col-tech');
+  
+  tradCols.forEach(c => c.style.display = view === 'tech' ? 'none' : '');
+  techCols.forEach(c => c.style.display = view === 'trad' ? 'none' : '');
+}
+
+// Add staggered fade-up animation
+document.addEventListener('DOMContentLoaded', () => {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('fade-up');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  
+  document.querySelectorAll('.card-hover').forEach(el => observer.observe(el));
+});
+</script>
+
+</body>
+</html>

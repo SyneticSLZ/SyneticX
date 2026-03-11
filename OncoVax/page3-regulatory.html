@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaf Intelligence — FDA & Regulatory | OncoVAX</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap');
+    :root{--bg-primary:#0a0e17;--bg-secondary:#111827;--bg-card:#151d2e;--border:#1e293b;--border-light:#334155;--text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;--accent-green:#22c55e;--accent-green-dim:rgba(34,197,94,0.15);--accent-red:#ef4444;--accent-red-dim:rgba(239,68,68,0.12);--accent-amber:#f59e0b;--accent-amber-dim:rgba(245,158,11,0.12);--accent-blue:#3b82f6;--accent-blue-dim:rgba(59,130,246,0.12);--accent-purple:#a855f7}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;background-image:radial-gradient(ellipse 80% 60% at 10% 0%,rgba(34,197,94,0.04) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 90% 100%,rgba(59,130,246,0.03) 0%,transparent 60%)}
+    code,.mono{font-family:'JetBrains Mono',monospace}
+    .glass-card{background:linear-gradient(135deg,rgba(21,29,46,0.95),rgba(17,24,39,0.9));border:1px solid var(--border);border-radius:12px;backdrop-filter:blur(10px)}.glass-card:hover{border-color:var(--border-light)}
+    .source-link{color:var(--accent-green);text-decoration:none;font-size:.7rem;font-weight:500;opacity:.7;transition:opacity .2s;vertical-align:super}.source-link:hover{opacity:1;text-decoration:underline}
+    .tab-btn{padding:8px 18px;border-radius:8px;font-size:.825rem;font-weight:500;color:var(--text-secondary);background:transparent;border:1px solid transparent;cursor:pointer;transition:all .25s;white-space:nowrap}.tab-btn:hover{color:var(--text-primary);background:rgba(255,255,255,0.04)}.tab-btn.active{color:var(--accent-green);background:var(--accent-green-dim);border-color:rgba(34,197,94,0.2)}
+    .nav-pill{padding:7px 16px;border-radius:20px;font-size:.8rem;font-weight:500;color:var(--text-muted);background:transparent;border:none;cursor:pointer;transition:all .2s}.nav-pill:hover{color:var(--text-secondary)}.nav-pill.active{color:var(--text-primary);background:rgba(255,255,255,0.08)}
+    .filter-btn{padding:5px 12px;border-radius:6px;font-size:.75rem;font-weight:500;color:var(--text-muted);background:transparent;border:1px solid var(--border);cursor:pointer;transition:all .2s}.filter-btn:hover{border-color:var(--border-light);color:var(--text-secondary)}.filter-btn.active{border-color:rgba(34,197,94,0.3);color:var(--accent-green);background:var(--accent-green-dim)}
+    table{border-collapse:separate;border-spacing:0}th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--text-muted);padding:10px 14px;border-bottom:1px solid var(--border);text-align:left}td{padding:12px 14px;font-size:.825rem;color:var(--text-secondary);border-bottom:1px solid rgba(30,41,59,0.5);vertical-align:top;line-height:1.5}
+    .expand-row{display:none}.expand-row.open{display:table-row}
+    .drilldown-toggle{cursor:pointer;transition:background .2s}.drilldown-toggle:hover{background:rgba(255,255,255,0.03)}
+    .drilldown-chevron{transition:transform .2s;display:inline-block}.drilldown-chevron.open{transform:rotate(90deg)}
+    .stat-card{background:linear-gradient(135deg,rgba(21,29,46,0.9),rgba(17,24,39,0.8));border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+    .rag-bg-red{background:var(--accent-red-dim);border:1px solid rgba(239,68,68,0.2)}.rag-bg-amber{background:var(--accent-amber-dim);border:1px solid rgba(245,158,11,0.2)}.rag-bg-green{background:var(--accent-green-dim);border:1px solid rgba(34,197,94,0.2)}.rag-bg-blue{background:var(--accent-blue-dim);border:1px solid rgba(59,130,246,0.2)}
+    .callout{background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(59,130,246,0.06));border-left:3px solid var(--accent-green);border-radius:0 8px 8px 0;padding:16px 20px}
+    .pulse{animation:pulse-glow 2s ease-in-out infinite}@keyframes pulse-glow{0%,100%{opacity:1}50%{opacity:.4}}
+    .fade-in{animation:fadeIn .4s ease-out}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .sub-page{display:none}.sub-page.active{display:block}
+    .section-title{font-size:1.25rem;font-weight:600;color:var(--text-primary);margin-bottom:6px}.section-desc{font-size:.85rem;color:var(--text-secondary);line-height:1.65;max-width:800px}.section-desc a{color:var(--accent-green)}
+    .flow-node{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;font-size:.78rem;color:var(--text-secondary);position:relative}.flow-node.milestone{border-color:rgba(34,197,94,0.3);background:var(--accent-green-dim)}.flow-node.decision{border-color:rgba(245,158,11,0.3);background:var(--accent-amber-dim)}
+    .flow-connector{width:2px;height:20px;background:var(--border-light);margin:0 auto}
+    .timeline-node{position:relative;padding-left:32px;padding-bottom:24px;border-left:2px solid var(--border)}.timeline-node:last-child{border-left-color:transparent}.timeline-node::before{content:'';position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;border:2px solid var(--border-light);background:var(--bg-primary)}.timeline-node.high::before{border-color:#ef4444;background:rgba(239,68,68,0.3)}.timeline-node.medium::before{border-color:#f59e0b;background:rgba(245,158,11,0.3)}.timeline-node.low::before{border-color:#22c55e;background:rgba(34,197,94,0.3)}
+    .badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.68rem;font-weight:600}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-light);border-radius:3px}
+  </style>
+</head>
+<body>
+
+<!-- TOP HEADER BAR -->
+<header style="background:linear-gradient(180deg,rgba(17,24,39,0.98),rgba(10,14,23,0.95));border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px)">
+  <div style="max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div style="position:relative">
+        <img src="../leaf.png" alt="Leaf Intelligence" style="height:48px;width:48px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(34,197,94,0.3))" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div style="display:none;height:40px;width:40px;border-radius:10px;background:var(--accent-green-dim);align-items:center;justify-content:center;font-size:1.2rem">🍃</div>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:1.05rem;font-weight:600;color:#e2e8f0">Leaf Intelligence</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <div style="width:5px;height:5px;background:#4ade80;border-radius:50%" class="pulse"></div>
+          <span style="font-size:.7rem;color:var(--text-muted)">AI Research Platform</span>
+        </div>
+      </div>
+    </div>
+    <nav style="display:flex;align-items:center;gap:2px;background:rgba(255,255,255,0.03);border-radius:24px;padding:4px 6px;border:1px solid var(--border)">
+      <button class="nav-pill" onclick="window.location='index.html'">Dashboard</button>
+      <button class="nav-pill active">Regulatory</button>
+      <button class="nav-pill" onclick="window.location='page2-trial-design.html'">Clinical</button>
+      <button class="nav-pill" onclick="window.location='page4-competition.html'">Competition</button>
+      <button class="nav-pill" onclick="window.location='page5-operations.html'">Operations</button>
+    </nav>
+    <div style="display:flex;align-items:center;gap:16px">
+      <span style="font-size:.75rem;color:var(--text-muted)">OncoVAX® — NCT02448173</span>
+    </div>
+  </div>
+</header>
+
+<main style="max-width:1400px;margin:0 auto;padding:24px 28px 60px">
+
+  <!-- Page Title -->
+  <div style="margin-bottom:24px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+      <span style="font-size:.75rem;color:var(--text-muted)">Tab 3</span>
+      <span style="color:var(--text-muted);font-size:.7rem">›</span>
+      <span style="font-size:.75rem;color:var(--text-secondary)">FDA & Regulatory Intelligence</span>
+    </div>
+    <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:4px">FDA & Regulatory</h1>
+    <p style="font-size:.85rem;color:var(--text-secondary);line-height:1.55;max-width:720px">What is the true likelihood of FDA approval? Map every gap between the 2015 SPA design and 2026 FDA expectations — showing where the SPA holds, where it doesn't, and what the CMC manufacturing risks are.</p>
+  </div>
+
+  <!-- Sub-Navigation -->
+  <div style="display:flex;gap:6px;margin-bottom:28px;flex-wrap:wrap">
+    <button class="tab-btn active" onclick="showSubPage('pathway',this)"><span style="margin-right:6px">🛤️</span> Regulatory Pathway</button>
+    <button class="tab-btn" onclick="showSubPage('changes',this)"><span style="margin-right:6px">📅</span> What Changed Since 2015</button>
+    <button class="tab-btn" onclick="showSubPage('spa',this)"><span style="margin-right:6px">📋</span> SPA Analysis</button>
+    <button class="tab-btn" onclick="showSubPage('cmc',this)"><span style="margin-right:6px">🏭</span> CMC Readiness</button>
+    <button class="tab-btn" onclick="showSubPage('questions',this)"><span style="margin-right:6px">❓</span> Likely FDA Questions</button>
+  </div>
+
+  <!-- ======== SUB-PAGE 3a: REGULATORY PATHWAY ======== -->
+  <div id="page-pathway" class="sub-page active fade-in">
+
+    <div style="margin-bottom:28px">
+      <h2 class="section-title">Regulatory Pathway to Approval</h2>
+      <p class="section-desc">OncoVAX holds three key regulatory designations that shape its path to market. The SPA and Fast Track provide meaningful de-risking, but neither guarantees approval. The most likely route is traditional BLA approval on DFS with robust OS follow-up — not accelerated approval.</p>
+    </div>
+
+    <!-- Designation Cards + BLA Flowchart -->
+    <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;margin-bottom:24px">
+
+      <!-- Designation Cards -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="stat-card rag-bg-green">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span class="badge" style="background:rgba(34,197,94,0.2);color:#4ade80">✅ ACTIVE</span>
+            <span style="font-size:.65rem;color:var(--text-muted)">Since 2015</span>
+          </div>
+          <div style="font-size:.95rem;font-weight:700;color:var(--text-primary);margin-bottom:4px">Fast Track</div>
+          <div style="font-size:.75rem;color:var(--text-secondary);line-height:1.5">Eligible for rolling review, more frequent FDA meetings, and priority review if criteria met. <a href="https://vaccinogentx.com/upcoming-trial" target="_blank" class="source-link">[Vaccinogen]</a></div>
+        </div>
+        <div class="stat-card rag-bg-green">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span class="badge" style="background:rgba(34,197,94,0.2);color:#4ade80">✅ ACTIVE</span>
+            <span style="font-size:.65rem;color:var(--text-muted)">Sept 2015</span>
+          </div>
+          <div style="font-size:.95rem;font-weight:700;color:var(--text-primary);margin-bottom:4px">Special Protocol Assessment (SPA)</div>
+          <div style="font-size:.75rem;color:var(--text-secondary);line-height:1.5">Covers endpoints, entry criteria, dose selection, planned analyses. <strong style="color:var(--accent-amber)">Not a guarantee of approval.</strong> <a href="https://www.fda.gov/media/97618/download" target="_blank" class="source-link">[FDA SPA Guidance]</a></div>
+        </div>
+        <div class="stat-card" style="border-color:rgba(59,130,246,0.2)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span class="badge" style="background:rgba(59,130,246,0.15);color:#60a5fa">✅ ACTIVE</span>
+            <span style="font-size:.65rem;color:var(--text-muted)">BB-IND 4561</span>
+          </div>
+          <div style="font-size:.95rem;font-weight:700;color:var(--text-primary);margin-bottom:4px">IND</div>
+          <div style="font-size:.75rem;color:var(--text-secondary);line-height:1.5">Autologous tumor cell therapy IND under CBER. <a href="https://sitc.sitcancer.org/UserFiles/file/2015ImmunotherapyGuideSecondEdition.pdf" target="_blank" class="source-link">[SITC]</a></div>
+        </div>
+      </div>
+
+      <!-- BLA Pathway Flowchart -->
+      <div class="glass-card" style="padding:24px">
+        <h3 style="font-size:.95rem;font-weight:600;margin-bottom:16px">BLA Pathway — Key Milestones</h3>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+          <div class="flow-node milestone" style="width:80%;text-align:center;font-weight:600;color:#4ade80">IND Activation (2026) <a href="https://clinicaltrials.gov/study/NCT02448173" target="_blank" class="source-link">[NCT02448173]</a></div>
+          <div class="flow-connector"></div>
+          <div class="flow-node" style="width:80%;text-align:center">Phase IIIb Enrollment — Aug 2026 → late 2028/early 2029 (~550 patients, 1:1)</div>
+          <div class="flow-connector"></div>
+          <div class="flow-node decision" style="width:80%;text-align:center;color:#fbbf24">Interim Analysis at 2/3 DFS Events (~2030–2031)<br><span style="font-size:.7rem;color:var(--text-secondary)">Efficacy stopping α=0.005 · Continue · Futility stop</span></div>
+          <div class="flow-connector"></div>
+          <div class="flow-node" style="width:80%;text-align:center">Primary DFS Analysis (~2032–2033) <a href="https://www.fda.gov/media/71195/download" target="_blank" class="source-link">[FDA Endpoints]</a></div>
+          <div class="flow-connector"></div>
+          <div class="flow-node" style="width:80%;text-align:center">Rolling BLA Submission (Fast Track eligible → start submitting ~2031)</div>
+          <div class="flow-connector"></div>
+          <div class="flow-node" style="width:80%;text-align:center">FDA Review (12mo standard / 6mo priority if eligible)</div>
+          <div class="flow-connector"></div>
+          <div class="flow-node decision" style="width:80%;text-align:center;color:#fbbf24;font-size:.75rem">Advisory Committee likely for novel autologous biologic</div>
+          <div class="flow-connector"></div>
+          <div class="flow-node milestone" style="width:80%;text-align:center;font-weight:600;color:#4ade80">Approval Decision</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key FDA Meetings -->
+    <div class="glass-card" style="padding:24px;margin-bottom:24px">
+      <h3 style="font-size:.95rem;font-weight:600;margin-bottom:6px">Key FDA Meetings Required</h3>
+      <p style="font-size:.78rem;color:var(--text-secondary);margin-bottom:16px;line-height:1.5">These meetings are critical to de-risk the pathway. The Type B SPA amendment discussion is the single most important near-term action — it must happen before trial activation to address the T4 control arm and ctDNA integration questions.</p>
+      <table style="width:100%">
+        <thead><tr><th>Meeting Type</th><th>Purpose</th><th>Timing</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+            <td style="color:var(--text-primary);font-weight:600"><span class="drilldown-chevron">›</span> Type B — SPA Amendment</td>
+            <td>Confirm alignment of T4 control arm amendment and ctDNA addition with existing SPA</td>
+            <td style="color:#f87171;font-weight:500">Before Aug 2026</td>
+            <td><a href="https://www.fda.gov/media/97618/download" target="_blank" style="color:var(--accent-green);font-size:.75rem">FDA SPA Guidance</a></td>
+          </tr>
+          <tr class="expand-row">
+            <td colspan="4" style="background:rgba(17,24,39,0.6);padding:14px 20px">
+              <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+                <strong style="color:var(--text-primary)">Why this is urgent:</strong> The 2015 SPA agreement locked in a surgery-only control for all Stage II patients. Since then, ASCO 2022 and NCCN 2024 now recommend ACT for T4 patients, creating an ethical and regulatory misalignment. Additionally, FDA's 2024 ctDNA guidance explicitly encourages sponsors to integrate ctDNA for enrichment and stratification. Both changes need to be discussed with FDA's Oncology Division before first patient in. Under SPA guidance, modifications agreed in writing between FDA and sponsor remain binding in the same manner as the original agreement. <a href="https://www.fda.gov/media/97618/download" target="_blank" style="color:var(--accent-green)">[FDA SPA 2018]</a>
+              </div>
+            </td>
+          </tr>
+          <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+            <td style="color:var(--text-primary);font-weight:600"><span class="drilldown-chevron">›</span> Type C — CMC Alignment</td>
+            <td>Align on comparability protocol for manufacturing changes; chain of identity system</td>
+            <td>Before first patient in</td>
+            <td><a href="https://www.fda.gov/media/71195/download" target="_blank" style="color:var(--accent-green);font-size:.75rem">FDA</a></td>
+          </tr>
+          <tr class="expand-row">
+            <td colspan="4" style="background:rgba(17,24,39,0.6);padding:14px 20px">
+              <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+                Manufacturing has evolved significantly since the legacy 8701 trials. The Refuse-to-File MAPP (6025.4 Rev.1, 2025) now explicitly requires comparability data at BLA submission. Without formal comparability protocol and bridging data, the BLA faces RTF risk. This meeting should also cover the sterility assurance strategy (rapid methods vs 14-day compendial) and the electronic chain-of-identity system.
+              </div>
+            </td>
+          </tr>
+          <tr><td style="color:var(--text-primary);font-weight:600">Pre-BLA Meeting</td><td>BLA format, CMC package readiness, statistical analysis plan review</td><td>~24 months before BLA</td><td></td></tr>
+          <tr><td style="color:var(--text-primary);font-weight:600">Advisory Committee (AdCom)</td><td>Likely for novel autologous immunotherapy; prepare dossier</td><td>~6 months before approval</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Approval Scenarios -->
+    <div class="glass-card" style="padding:24px">
+      <h3 style="font-size:.95rem;font-weight:600;margin-bottom:6px">Approval Scenario Assessment</h3>
+      <p style="font-size:.78rem;color:var(--text-secondary);margin-bottom:16px;line-height:1.5">Traditional approval on DFS is the most defensible path. Accelerated approval is possible if ctDNA endpoints are added, but carries significant post-marketing obligations under FDORA. The highest near-term risk is a Complete Response Letter driven by CMC inadequacy.</p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+        <div class="stat-card rag-bg-green">
+          <div style="font-size:.85rem;font-weight:700;color:#4ade80;margin-bottom:6px">Traditional Approval (BLA)</div>
+          <div style="font-size:.72rem;color:var(--text-secondary);line-height:1.5">Plausible if trial positive. Requires large DFS effect, good safety, adequate CMC, consistency with legacy data. <a href="https://www.fda.gov/media/71195/download" target="_blank" class="source-link">[FDA Endpoints 2018]</a></div>
+        </div>
+        <div class="stat-card rag-bg-amber">
+          <div style="font-size:.85rem;font-weight:700;color:#fbbf24;margin-bottom:6px">Accelerated Approval (AA)</div>
+          <div style="font-size:.72rem;color:var(--text-secondary);line-height:1.5">Possible if ctDNA endpoint added. Carries confirmatory trial obligations under FDORA; post-marketing burden is real and enforceable. <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-trial-considerations-support-accelerated-approval-oncology-therapeutics" target="_blank" class="source-link">[FDA AA 2023]</a></div>
+        </div>
+        <div class="stat-card rag-bg-red">
+          <div style="font-size:.85rem;font-weight:700;color:#f87171;margin-bottom:6px">Complete Response Letter</div>
+          <div style="font-size:.72rem;color:var(--text-secondary);line-height:1.5">Risk if CMC inadequate — comparability data gaps, chain of identity failures, sterility validation issues could trigger CRL even with positive clinical data.</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:.85rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px">SPA Rescission</div>
+          <div style="font-size:.72rem;color:var(--text-secondary);line-height:1.5">Low probability (&lt;1% historically). Only if FDA concludes "substantial scientific issue" identified. Proactive meetings reduce this risk. <a href="https://www.fda.gov/media/97618/download" target="_blank" class="source-link">[FDA SPA]</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== SUB-PAGE 3b: WHAT CHANGED SINCE 2015 ======== -->
+  <div id="page-changes" class="sub-page">
+    <div style="margin-bottom:24px">
+      <h2 class="section-title">What Changed Since 2015</h2>
+      <p class="section-desc">Between the 2015 SPA agreement and today, FDA has issued 10 major guidance documents and policy shifts that affect OncoVAX's trial design, endpoint strategy, and approval prospects. Three create HIGH risk: the ctDNA guidance, the adjuvant SoC comparator expectations, and the RTF requirements for comparability data.</p>
+    </div>
+
+    <!-- Filter -->
+    <div style="display:flex;gap:6px;margin-bottom:20px">
+      <button class="filter-btn active" onclick="filterTimeline('all',this)">All</button>
+      <button class="filter-btn" onclick="filterTimeline('high',this)">🔴 High Risk</button>
+      <button class="filter-btn" onclick="filterTimeline('medium',this)">🟡 Medium</button>
+      <button class="filter-btn" onclick="filterTimeline('low',this)">🟢 Low</button>
+    </div>
+
+    <!-- Timeline -->
+    <div class="glass-card" style="padding:24px">
+      <div id="timeline-container" style="padding-left:8px">
+
+        <div class="timeline-node high" data-risk="high" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:var(--accent-red-dim);color:#f87171">2024</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">ctDNA Guidance for Early-Stage Solid Tumours</span>
+            <span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;margin-bottom:4px">
+            Sponsors should "seriously consider" ctDNA for enrichment, stratification, and exploratory endpoints. NCT02448173 has no ctDNA plan — this is the single largest strategic gap.
+            <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/use-circulating-tumor-deoxyribonucleic-acid-early-stage-solid-tumor-drug-development-guidance" target="_blank" class="source-link">[FDA 2024]</a>
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <strong style="color:var(--text-primary)">Impact on OncoVAX:</strong> FDA explicitly encourages sponsors to consult FDA if incorporating ctDNA as an endpoint. The guidance discusses MRD detection post-surgery and stresses assay standardization. DYNAMIC and CIRCULATE trials have shown ctDNA strongly predicts recurrence in Stage II colon. A trial without ctDNA integration in 2026 will look scientifically outdated by its 2033 readout. Even if not legally mandatory, ignoring ctDNA will be hard to defend scientifically.
+          </div>
+        </div>
+
+        <div class="timeline-node high" data-risk="high" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:var(--accent-red-dim);color:#f87171">2022</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">Tumour-Specific Adjuvant Guidance (RCC & Bladder)</span>
+            <span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;margin-bottom:4px">
+            Higher expectations for control arm alignment with contemporaneous SoC in adjuvant settings. Directly analogous to OncoVAX's T4 control arm problem.
+            <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/renal-cell-carcinoma-developing-drugs-and-biologics-adjuvant-treatment" target="_blank" class="source-link">[FDA RCC 2022]</a>
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <strong style="color:var(--text-primary)">Impact on OncoVAX:</strong> Although colon-specific adjuvant guidance doesn't yet exist, these 2022 documents define the modern template. They expect a well-justified comparator reflecting contemporary SoC, rigorous recurrence ascertainment, and pre-specified subgroup analyses. For Stage II colon today, ASCO/NCCN recommend ACT for high-risk (T4), and the surgery-only control becomes increasingly untenable under this framework. <a href="https://pubmed.ncbi.nlm.nih.gov/34936379/" target="_blank" style="color:var(--accent-green)">[ASCO 2022]</a>
+          </div>
+        </div>
+
+        <div class="timeline-node high" data-risk="high" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:var(--accent-red-dim);color:#f87171">2022</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">Refuse-to-File MAPP Updated — Comparability Data Required</span>
+            <span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;margin-bottom:4px">
+            BLA must include "data to demonstrate comparability of product to be marketed vs clinical trial product." Weak bridging → RTF risk.
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <strong style="color:var(--text-primary)">Impact on OncoVAX:</strong> OncoVAX's manufacturing has evolved substantially since legacy trials spanning 30+ years. Moving from legacy facility to modern CDMO requires formal bridging comparability data. Without ICH Q12-style comparability framework, the RTF risk at BLA stage is real and potentially devastating — even positive clinical data cannot overcome a filing deficiency. MAPP 6025.4 Rev.1 (2025) also expects process consistency data.
+          </div>
+        </div>
+
+        <div class="timeline-node high" data-risk="high" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:var(--accent-red-dim);color:#f87171">2019</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">"Substantial Evidence of Effectiveness" — Single Pivotal Path Narrowed</span>
+            <span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;margin-bottom:4px">
+            Single pivotal trial + legacy data requires very strong effect size. OncoVAX's assumed 50% RFS improvement may be unrealistic in modern populations.
+            <a href="https://www.fda.gov/media/133660/download" target="_blank" class="source-link">[FDA 2019]</a>
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <strong style="color:var(--text-primary)">Impact on OncoVAX:</strong> The historical 8701 trial effect size (~HR 0.62) is strong but was observed with 1980s-90s surgical techniques. Modern surgery, staging, and selective ACT use have improved baseline DFS, potentially shrinking the absolute benefit OncoVAX can demonstrate. The 50% RFS improvement assumption powering the trial may be optimistic. If the observed effect is smaller, the trial may lack power. Re-evaluation using contemporary event rate data (ACCENT, NSABP) is critical. <a href="https://www.sec.gov/Archives/edgar/data/1453001/000114420413046704/v353171_10-12ga.htm" target="_blank" style="color:var(--accent-green)">[SEC filing]</a>
+          </div>
+        </div>
+
+        <div class="timeline-node medium" data-risk="medium" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">2018</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">Oncology Endpoints Guidance — DFS Still Valid</span>
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MEDIUM</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+            DFS remains valid but FDA now expects pre-specified OS analysis at DFS cut. Implementation details (imaging, bias control, censoring) are more formalised.
+            <a href="https://www.fda.gov/media/71195/download" target="_blank" class="source-link">[FDA 2018]</a>
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            DFS has been the primary basis of approval for adjuvant colon cancer — explicitly listed in FDA's Surrogate Endpoint Table for both accelerated and traditional approval. The endpoint choice itself is low risk. However, the 2018 guidance sets detailed expectations for standardised definitions, balanced assessment schedules, central review, and handling of missing data that a pre-2015 protocol may not fully incorporate.
+          </div>
+        </div>
+
+        <div class="timeline-node medium" data-risk="medium" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">2025</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">Draft Guidance: OS Assessment Increasingly Required</span>
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MEDIUM</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+            OS corroboration increasingly required for oncology BLAs. DFS alone may not be sufficient — plan pre-specified OS analysis at primary DFS cut.
+            <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/approaches-assessment-overall-survival-oncology-clinical-trials" target="_blank" class="source-link">[FDA 2025]</a>
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            The draft OS guidance focuses on randomised trials and emphasises OS as a pre-specified safety endpoint. OncoVAX's SPA treated OS as secondary and the company's narrative historically downplayed its importance. Under 2025 expectations, FDA will be less tolerant of weak or unsystematic OS data collection — particularly in an early-stage curative setting where long-term survival is expected.
+          </div>
+        </div>
+
+        <div class="timeline-node medium" data-risk="medium" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">2022</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">FDORA Enacted — Accelerated Approval Tightened</span>
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MEDIUM</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+            Accelerated approval withdrawal mechanism accelerated; post-marketing confirmatory trial enforcement tightened. If AA route pursued, confirmatory obligation is real and enforceable.
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            FDORA gives FDA explicit authority to require confirmatory trials to be underway at or before AA and to define enrollment targets, milestones, and completion dates. OCE leadership has publicly stated that AA will now generally only be granted when confirmatory trials are already well-advanced. For OncoVAX, this means an AA strategy on interim DFS faces high hurdles — the trial itself would need to continue to provide confirmatory OS data.
+          </div>
+        </div>
+
+        <div class="timeline-node medium" data-risk="medium" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">2020</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">MRD Guidance in Hematologic Malignancies</span>
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MEDIUM</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+            Signals FDA's embrace of MRD as biomarker framework. Paved way for 2024 ctDNA guidance. Not directly applicable to colon yet, but directionally relevant.
+            <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/hematologic-malignancies-regulatory-considerations-use-minimal-residual-disease-development-drug-and" target="_blank" class="source-link">[FDA 2020]</a>
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            Although focused on blood cancers, this guidance established a regulatory template for MRD as a prognostic/predictive biomarker, a potential surrogate endpoint, and a tool for enrichment-based designs. FDA now has a mature conceptual framework and will naturally ask: "Have you assessed MRD around surgery? Could OncoVAX's benefit be larger in MRD-positive patients and negligible in MRD-negative?"
+          </div>
+        </div>
+
+        <div class="timeline-node medium" data-risk="medium" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">2016+</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">Surrogate Endpoint Law & FDA Table</span>
+            <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MEDIUM</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+            DFS IS listed in FDA Surrogate Table for adjuvant colon — explicitly validated. Less risk here than for novel tumour types. But FDA can de-emphasise surrogates when OS data disappoint.
+            <a href="https://www.fda.gov/drugs/development-resources/table-surrogate-endpoints-were-basis-drug-approval-or-licensure" target="_blank" class="source-link">[FDA Table]</a>
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            The 21st Century Cures Act (2016) required FDA to publish a table of surrogate endpoints. DFS in adjuvant colon after complete resection is listed for both accelerated and traditional approval — a strong positive for OncoVAX. However, if DFS effect is modest and OS is inconclusive, FDA could question whether DFS in unselected Stage II truly reflects sufficient clinical benefit in 2026.
+          </div>
+        </div>
+
+        <div class="timeline-node low" data-risk="low" onclick="toggleTimelineDetail(this)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer">
+            <span class="badge" style="background:rgba(34,197,94,0.12);color:#4ade80">2023–25</span>
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-primary)">Diversity & Postmarketing Evidence Expectations</span>
+            <span class="badge" style="background:rgba(34,197,94,0.12);color:#4ade80">LOW</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+            Trial diversity requirements and postmarketing obligations now assessed. Current 1-site US design needs expansion plan. Primarily affects postmarketing burden, not approvability.
+            <a href="https://www.fda.gov/media/170899/download" target="_blank" class="source-link">[FDA 2023]</a>
+          </div>
+          <div class="timeline-detail" style="display:none;margin-top:8px;padding:12px;background:rgba(17,24,39,0.6);border-radius:8px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            FDA may impose structured postmarketing commitments including long-term safety surveillance and effectiveness data in older, frailer, and racially diverse populations. Early pivotal trials at specialised centres will likely have limited diversity — FDA will expect either sufficient representation pre-approval or formal postmarketing studies.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== SUB-PAGE 3c: SPA ANALYSIS ======== -->
+  <div id="page-spa" class="sub-page">
+    <div style="margin-bottom:24px">
+      <h2 class="section-title">SPA Analysis — 2015 Design vs 2026 Reality</h2>
+      <p class="section-desc">The SPA locked in FDA concurrence on key design elements in 2015. Below, each assumption is compared against current expectations. The core elements (DFS endpoint, randomised design) are holding. The major vulnerabilities are the T4 control arm and absence of ctDNA integration.</p>
+    </div>
+
+    <!-- SPA Legal Framework -->
+    <div class="glass-card" style="padding:24px;margin-bottom:24px">
+      <h3 style="font-size:.95rem;font-weight:600;margin-bottom:12px">SPA Legal Framework — Key Rules</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <div style="padding:12px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border);font-size:.75rem;color:var(--text-secondary);line-height:1.5">
+          <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">What SPA Covers</div>
+          "Adequacy and acceptability of specific critical elements of overall protocol design — entry criteria, dose selection, endpoints, and planned analyses"
+          <a href="https://www.fda.gov/media/97618/download" target="_blank" class="source-link">[FDA]</a>
+        </div>
+        <div style="padding:12px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border);font-size:.75rem;color:var(--text-secondary);line-height:1.5">
+          <div style="font-weight:600;color:#f87171;margin-bottom:4px">NOT a Guarantee</div>
+          "Does not guarantee that a marketing application will be filed or approved, even if the trial is conducted in accordance with the protocol"
+          <a href="https://www.fda.gov/media/97618/download" target="_blank" class="source-link">[FDA]</a>
+        </div>
+        <div style="padding:12px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border);font-size:.75rem;color:var(--text-secondary);line-height:1.5">
+          <div style="font-weight:600;color:#fbbf24;margin-bottom:4px">Rescission Trigger</div>
+          FDA may rescind "when a substantial scientific issue essential to determining safety or efficacy has been identified after the trial begins." Historical rate: &lt;1%.
+          <a href="https://www.fda.gov/media/97618/download" target="_blank" class="source-link">[FDA]</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assumption Comparison Table -->
+    <div class="glass-card" style="padding:24px;margin-bottom:24px">
+      <h3 style="font-size:.95rem;font-weight:600;margin-bottom:6px">Assumption-by-Assumption Comparison</h3>
+      <p style="font-size:.78rem;color:var(--text-secondary);margin-bottom:16px;line-height:1.5">Each row represents a critical SPA assumption. The gap assessment shows how far the 2015 design has drifted from 2026 expectations. Click any row for detailed analysis with sources.</p>
+      <div style="overflow-x:auto">
+        <table style="width:100%">
+          <thead><tr><th>Assumption</th><th>2015 SPA Basis</th><th>2026 FDA Expectation</th><th>Gap</th><th>RAG</th></tr></thead>
+          <tbody>
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color:var(--text-primary);font-weight:600"><span class="drilldown-chevron">›</span> Endpoint Selection</td>
+              <td>DFS as primary; OS, RFI as secondary. FDA agreed DFS is valid surrogate.</td>
+              <td>DFS still in FDA Surrogate Table; still valid. 2025 OS draft adds pressure for OS analysis at DFS cut.</td>
+              <td>Minor: add pre-specified OS analysis plan</td>
+              <td><span style="color:#fbbf24;font-weight:600">🟡 AMBER</span></td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="5" style="background:rgba(17,24,39,0.6);padding:14px 20px">
+                <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+                  FDA's 2018 oncology endpoints guidance confirms DFS has supported traditional approval in adjuvant colon cancer <a href="https://www.fda.gov/media/71195/download" target="_blank" style="color:var(--accent-green)">[FDA 2018]</a>. The 2025 Surrogate Endpoint Table explicitly lists DFS for both accelerated and traditional approval <a href="https://www.fda.gov/drugs/development-resources/table-surrogate-endpoints-were-basis-drug-approval-or-licensure" target="_blank" style="color:var(--accent-green)">[FDA Table]</a>. However, the 2025 draft OS guidance now emphasises OS as a pre-specified safety endpoint — the protocol needs a hierarchical testing strategy (DFS first, then OS, then key subgroups) with clear alpha-spending. <strong>Action: Elevate OS to key secondary with hierarchical testing.</strong>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color:var(--text-primary);font-weight:600"><span class="drilldown-chevron">›</span> Patient Population</td>
+              <td>Stage IIA (T3N0), IIB (T4aN0), IIC (T4bN0M0) — curative resection, CEA normal, no prior Tx.</td>
+              <td>T3: still appropriate. T4: ASCO 2022 + NCCN 2024 recommend ACT; surgery-alone control increasingly problematic under ICH E10.</td>
+              <td style="color:#f87171;font-weight:500">Significant for T4</td>
+              <td><span style="color:#ef4444;font-weight:600">🔴 RED (T4)</span><br><span style="color:#22c55e;font-weight:500">🟢 GREEN (T3)</span></td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="5" style="background:rgba(17,24,39,0.6);padding:14px 20px">
+                <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+                  For T3N0 (Stage IIA) patients without high-risk features, surgery alone remains guideline-concordant — no universally accepted requirement for ACT <a href="https://pubmed.ncbi.nlm.nih.gov/34936379/" target="_blank" style="color:var(--accent-green)">[ASCO 2022]</a>. The surgery-only control satisfies 21 CFR 314.126's "no treatment concurrent control." <strong>However, for T4N0 (Stage IIB/IIC):</strong> ASCO and NCCN clearly recommend ACT. Withholding chemo in the control arm drifts away from standard practice. ICH E10 cautions that when effective therapy exists, no-treatment control may be contrary to patient interest <a href="https://www.law.cornell.edu/cfr/text/21/314.126" target="_blank" style="color:var(--accent-green)">[21 CFR 314.126]</a>. <strong>Action: Amend inclusion/stratification for T4 via SPA amendment discussion with FDA.</strong>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color:var(--text-primary);font-weight:600"><span class="drilldown-chevron">›</span> Statistical Powering</td>
+              <td>Powered on 8701 data (~20% absolute improvement, HR ~0.62). 90% power for 50% RFS improvement.</td>
+              <td>8701-era event rates may be optimistic; modern surgery + staging improve baseline DFS. No estimands per ICH E9(R1).</td>
+              <td>Moderate: re-run power with contemporary data</td>
+              <td><span style="color:#fbbf24;font-weight:600">🟡 AMBER</span></td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="5" style="background:rgba(17,24,39,0.6);padding:14px 20px">
+                <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+                  The SPA powers the trial at 90% to detect a 50% improvement in RFS, with event rates and distribution matching the 1980s-90s 8701 trial <a href="https://www.sec.gov/Archives/edgar/data/1453001/000114420413046704/v353171_10-12ga.htm" target="_blank" style="color:var(--accent-green)">[SEC]</a>. Since then, surgical quality, staging, and selective ACT use have materially improved baseline DFS. Contemporary NSABP and ACCENT data show materially different Stage II recurrence patterns. FDA's 2018 endpoints and 2019 "substantial evidence" guidances emphasise realistic effect sizes. ICH E9(R1), adopted by FDA in 2021, now requires estimand frameworks — pre-specified handling of intercurrent events. <strong>Action: Re-calculate sample size with contemporary event rates (e.g., 25-30% relative DFS improvement); add ICH E9(R1) estimands; consider adaptive sample size re-estimation.</strong>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color:var(--text-primary);font-weight:600"><span class="drilldown-chevron">›</span> Interim Analysis</td>
+              <td>One interim at 2/3 of events (α=0.005 interim, α=0.0483 final). O'Brien-Fleming style.</td>
+              <td>Acceptable but conservative. Modern designs add futility stopping rules and pre-specified estimands. FDA more sceptical of BLA filing at early DFS IA.</td>
+              <td>Minor: add futility rule; formalise estimands</td>
+              <td><span style="color:#fbbf24;font-weight:600">🟡 AMBER</span></td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="5" style="background:rgba(17,24,39,0.6);padding:14px 20px">
+                <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+                  The IA strategy itself is statistically sound — O'Brien-Fleming boundaries with strict alpha control. However, the company's original framing positions the IA as an "efficacy-driven early-filing gate" (BLA filing on DFS alone if robust p-value achieved). In the post-FDORA, post-Project Confirm environment, FDA is less inclined to grant approval based on early interim DFS without mature OS data. <strong>Action: Re-cast the IA primarily as futility/safety and operational decision-making; plan BLA filing on final DFS with substantially more OS follow-up.</strong>
+                  <br><br>Sources: <a href="https://vaccinogentx.com/upcoming-trial" target="_blank" style="color:var(--accent-green)">Vaccinogen</a> · <a href="https://www.fda.gov/media/71195/download" target="_blank" style="color:var(--accent-green)">FDA Endpoints 2018</a>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color:var(--text-primary);font-weight:600"><span class="drilldown-chevron">›</span> Overall Trial Design</td>
+              <td>Open-label, 2-arm parallel, surgery+vaccine vs surgery alone. Multicenter US.</td>
+              <td>Surgery-alone control defensible for T3. Open-label acceptable. Multicenter acceptable. No ctDNA integration is the main gap.</td>
+              <td style="color:#f87171">ctDNA absence is strategic gap; T4 arm is regulatory gap</td>
+              <td><span style="color:#fbbf24;font-weight:600">🟡/🔴</span></td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="5" style="background:rgba(17,24,39,0.6);padding:14px 20px">
+                <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+                  The basic design meets 21 CFR 314.126 requirements for an adequate and well-controlled study: clear objectives, randomised allocation, concurrent control, objective time-to-event endpoint, and pre-specified analysis plan. FDA has codified the acceptability of a single adequate and well-controlled trial plus confirmatory evidence <a href="https://www.fda.gov/media/133660/download" target="_blank" style="color:var(--accent-green)">[FDA 2019]</a>. However, the surgery-alone control and lack of ctDNA/biomarker integration are increasingly misaligned with 2026 expectations. The cancer vaccine guidance (2011, still in force) recommends co-development of assays to measure target antigen expression and immune responses <a href="https://www.fda.gov/about-fda/oncology-center-excellence/oncology-center-excellence-guidance-documents" target="_blank" style="color:var(--accent-green)">[FDA OCE]</a>.
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SPA Resilience Summary -->
+    <div class="glass-card" style="padding:24px">
+      <h3 style="font-size:.95rem;font-weight:600;margin-bottom:14px">SPA Resilience Summary</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px">
+        <div class="stat-card rag-bg-green"><div style="font-size:.82rem;font-weight:600;color:#4ade80;margin-bottom:4px">✅ DFS Endpoint</div><div style="font-size:.72rem;color:var(--text-secondary)">SPA holding — FDA has not revoked DFS as adjuvant colon surrogate</div></div>
+        <div class="stat-card rag-bg-green"><div style="font-size:.82rem;font-weight:600;color:#4ade80;margin-bottom:4px">✅ T3 Population</div><div style="font-size:.72rem;color:var(--text-secondary)">SPA holding — surgery-alone control still guideline-concordant</div></div>
+        <div class="stat-card rag-bg-red"><div style="font-size:.82rem;font-weight:600;color:#f87171;margin-bottom:4px">⚠️ T4 Population</div><div style="font-size:.72rem;color:var(--text-secondary)">SPA under pressure — ASCO 2022 guidelines create ethical/regulatory challenge</div></div>
+        <div class="stat-card rag-bg-amber"><div style="font-size:.82rem;font-weight:600;color:#fbbf24;margin-bottom:4px">⚠️ ctDNA</div><div style="font-size:.72rem;color:var(--text-secondary)">SPA silent — 2024 guidance creates expectation gap</div></div>
+        <div class="stat-card rag-bg-green"><div style="font-size:.82rem;font-weight:600;color:#4ade80;margin-bottom:4px">✅ Statistics</div><div style="font-size:.72rem;color:var(--text-secondary)">SPA holding — interim plan acceptable; ICH E9(R1) estimands can be added</div></div>
+        <div class="stat-card rag-bg-amber"><div style="font-size:.82rem;font-weight:600;color:#fbbf24;margin-bottom:4px">🟡 Overall SPA Risk</div><div style="font-size:.72rem;color:var(--text-secondary)">LOW-MEDIUM: SPA intact but amendments needed; proactive FDA meeting critical</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== SUB-PAGE 3d: CMC READINESS ======== -->
+  <div id="page-cmc" class="sub-page">
+    <div style="margin-bottom:24px">
+      <h2 class="section-title">CMC Readiness</h2>
+      <p class="section-desc">Core statutory requirements (21 CFR parts 210, 211, 600-610) haven't radically changed, but FDA's review practice for autologous/complex biologics has tightened materially. Two areas are HIGH risk — sterility assurance and comparability — and could trigger a Complete Response Letter even with positive clinical data.</p>
+    </div>
+
+    <!-- CMC Scorecard -->
+    <div class="glass-card" style="padding:24px;margin-bottom:24px">
+      <h3 style="font-size:.95rem;font-weight:600;margin-bottom:14px">CMC Summary Scorecard</h3>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+        <div class="stat-card" style="border-left:3px solid #ef4444"><div style="font-size:.78rem;font-weight:600;color:#f87171;margin-bottom:4px">🔴 HIGH</div><div style="font-size:.72rem;font-weight:600;color:var(--text-primary);margin-bottom:2px">Sterility & Release</div><div style="font-size:.68rem;color:var(--text-secondary)">14-day test insufficient; rapid methods needed</div></div>
+        <div class="stat-card" style="border-left:3px solid #ef4444"><div style="font-size:.78rem;font-weight:600;color:#f87171;margin-bottom:4px">🔴 HIGH</div><div style="font-size:.72rem;font-weight:600;color:var(--text-primary);margin-bottom:2px">Comparability</div><div style="font-size:.68rem;color:var(--text-secondary)">Manufacturing changes since legacy; RTF risk at BLA</div></div>
+        <div class="stat-card" style="border-left:3px solid #f59e0b"><div style="font-size:.78rem;font-weight:600;color:#fbbf24;margin-bottom:4px">🟡 MED-HIGH</div><div style="font-size:.72rem;font-weight:600;color:var(--text-primary);margin-bottom:2px">Chain of Identity</div><div style="font-size:.68rem;color:var(--text-secondary)">Electronic vein-to-vein tracking expected</div></div>
+        <div class="stat-card" style="border-left:3px solid #f59e0b"><div style="font-size:.78rem;font-weight:600;color:#fbbf24;margin-bottom:4px">🟡 MEDIUM</div><div style="font-size:.72rem;font-weight:600;color:var(--text-primary);margin-bottom:2px">Mfg Validation</div><div style="font-size:.68rem;color:var(--text-secondary)">Stage 2 PPQ required at BLA; legacy data insufficient</div></div>
+        <div class="stat-card" style="border-left:3px solid #f59e0b"><div style="font-size:.78rem;font-weight:600;color:#fbbf24;margin-bottom:4px">🟡 MEDIUM</div><div style="font-size:.72rem;font-weight:600;color:var(--text-primary);margin-bottom:2px">BLA-Readiness</div><div style="font-size:.68rem;color:var(--text-secondary)">Commercial-level clarity expected at BLA; early CMC meetings needed</div></div>
+      </div>
+    </div>
+
+    <!-- CMC Detail Cards -->
+    <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:24px">
+
+      <!-- Sterility -->
+      <div class="glass-card" style="padding:20px;border-left:3px solid #ef4444;cursor:pointer" onclick="this.querySelector('.cmc-detail').style.display=this.querySelector('.cmc-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <h4 style="font-size:.9rem;font-weight:600">Area 1: Sterility & Release Testing</h4>
+          <span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH RISK</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">Autologous vaccine often administered before 14-day sterility test completes. Manual open aseptic manipulations common. Potency assay may lack mechanistic relevance. <em>Click to expand.</em></p>
+        <div class="cmc-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div>
+              <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">2015 Baseline</div>
+              21 CFR 610.12 (compendial sterility) + 21 CFR 211.113. FDA allowed justified alternatives for short-shelf-life autologous products under 21 CFR 610.9.
+            </div>
+            <div>
+              <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">What Changed</div>
+              MAPP 5040.1 (2022): explicit structured microbiology/sterility expectations in CTD Module 3. MAPP 6025.6 Rev.1 (2024): "microbial control and sterility assurance" now listed as explicit validation topic at pre-BLA/BLA. MAPP 5017.1 (2022): hold-time validation for ALL steps including intermediates.
+            </div>
+            <div>
+              <div style="font-weight:600;color:#f87171;margin-bottom:4px">OncoVAX Risk</div>
+              If still relying on legacy parametric controls vs validated rapid methods, FDA may judge sterility assurance insufficient. Manual open aseptic manipulations require documented contamination prevention. Release panel may need a functional potency assay reflecting clinically relevant mechanism.
+            </div>
+            <div>
+              <div style="font-weight:600;color:#4ade80;margin-bottom:4px">Required Action</div>
+              Implement validated rapid sterility methods (e.g., BacT/ALERT, PCR-based). Full aseptic validation package for commercial process. Define clinically meaningful potency concept (antigen expression + immune-stimulatory capacity). Validate at least one functional potency assay.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparability -->
+      <div class="glass-card" style="padding:20px;border-left:3px solid #ef4444;cursor:pointer" onclick="this.querySelector('.cmc-detail').style.display=this.querySelector('.cmc-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <h4 style="font-size:.9rem;font-weight:600">Area 2: Comparability</h4>
+          <span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH RISK</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">Program spans 30+ years. Multiple process and facility changes. Refuse-to-File MAPP now requires comparability data at submission. <em>Click to expand.</em></p>
+        <div class="cmc-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div><div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">2015 Baseline</div>ICH Q5E + 21 CFR 601.12. Could justify manufacturing changes with case-by-case data.</div>
+            <div><div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">What Changed</div>RTF MAPP (6025.4 Rev.1, 2025): explicitly requires "data to demonstrate comparability of product to be marketed vs clinical trial product." ICH Q12 Established Conditions (MAPP 5018.3, 2024): formal comparability protocols required. Post-approval comparability protocols guidance (2022).</div>
+            <div><div style="font-weight:600;color:#f87171;margin-bottom:4px">OncoVAX Risk</div>Changes include: tumor processing equipment/media changes, irradiation modifications, facility relocations, potentially different BCG lots/suppliers. Without structured comparability for each major evolution, the RTF MAPP's requirement becomes a direct filing risk. Clinical bridging may be needed if analytical comparability is equivocal.</div>
+            <div><div style="font-weight:600;color:#4ade80;margin-bottom:4px">Required Action</div>Map ALL manufacturing changes since 8701. Run formal comparability study (biological activity, potency, safety markers). Build ICH Q12-compliant established conditions. Define comparability protocols for future changes. Consider clinical bridging where analytical data insufficient.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chain of Identity -->
+      <div class="glass-card" style="padding:20px;border-left:3px solid #f59e0b;cursor:pointer" onclick="this.querySelector('.cmc-detail').style.display=this.querySelector('.cmc-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <h4 style="font-size:.9rem;font-weight:600">Area 3: Chain of Identity / Custody</h4>
+          <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MEDIUM-HIGH</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">Electronic vein-to-vein tracking now expected for autologous products (CAR-T precedents). Manual paper-based systems likely inadequate by 2026+ BLA standards. <em>Click to expand.</em></p>
+        <div class="cmc-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div><div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">2015 Baseline</div>General GMP concept; manual tracking acceptable.</div>
+            <div><div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">What Changed</div>CAR-T precedents established electronic vein-to-vein tracking as the standard. Multiple independent verification checks at each hand-off. Clear reconciliation of every patient-specific lot required. Pre-license inspection scrutiny of CoI/CoC system.</div>
+            <div><div style="font-weight:600;color:#fbbf24;margin-bottom:4px">OncoVAX Risk</div>Complex logistics: surgery → tumour collection → shipping → central manufacturing → release → return to site → injection. Mix-up or mislabelling at any step = patient safety event + data integrity issue. Manual systems likely to surface as deficiencies during pre-licence inspections.</div>
+            <div><div style="font-weight:600;color:#4ade80;margin-bottom:4px">Required Action</div>Implement electronic tracking (barcode/RFID) with tamper-evident labelling. Automated reconciliation at each hand-off. Validated closed-loop CoI system. SOPs with dual verification. Simulated "mock recalls" and failure-mode analyses.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manufacturing Validation -->
+      <div class="glass-card" style="padding:20px;border-left:3px solid #f59e0b;cursor:pointer" onclick="this.querySelector('.cmc-detail').style.display=this.querySelector('.cmc-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <h4 style="font-size:.9rem;font-weight:600">Area 4: Manufacturing Validation</h4>
+          <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MEDIUM</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">Stage 2 Process Performance Qualification (PPQ) now required at BLA. Legacy validation data from pilot/clinical-scale manufacturing is insufficient. <em>Click to expand.</em></p>
+        <div class="cmc-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div><div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">2015 Baseline</div>Basic validation; expedited products could launch from clinical-scale processes.</div>
+            <div><div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">What Changed</div>MAPP 5015.13: Stage 2 PPQ data required in BLA. MAPP 5017.1: OPQA leads on process validation, in-process controls, consistency. FDA expects commercial-level validation at BLA review, not after.</div>
+            <div><div style="font-weight:600;color:#fbbf24;margin-bottom:4px">OncoVAX Risk</div>Autologous = unique validation challenges vs standard biologics. PPQ must demonstrate consistent performance across representative patient-lot variability. Sparse lifetime/hold-time data across multi-day processing steps.</div>
+            <div><div style="font-weight:600;color:#4ade80;margin-bottom:4px">Required Action</div>Execute full Stage 2 PPQ at commercial scale (≥3 runs per manufacturing train/site). Cover worst-case ranges for critical process parameters. Include patient-to-patient variability assessment. Document hold-time and transport validation.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLA-Readiness -->
+      <div class="glass-card" style="padding:20px;border-left:3px solid #f59e0b;cursor:pointer" onclick="this.querySelector('.cmc-detail').style.display=this.querySelector('.cmc-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <h4 style="font-size:.9rem;font-weight:600">Area 5: BLA-Readiness Overall</h4>
+          <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MEDIUM</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">FDA expects commercial-level clarity on process, facilities, and validation strategy at BLA. Incomplete CMC = CRL or RTF even with strong clinical data. <em>Click to expand.</em></p>
+        <div class="cmc-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <strong style="color:var(--text-primary)">What FDA expects at BLA:</strong> Identification of ALL commercial manufacturing and testing facilities (FEI/DUNS numbers). Complete commercial manufacturing process description + comparison to clinical process. CGMP compliance demonstrated for all facilities. Commercial manufacturing schedule before BLA submission. All CMC data in proper CTD Module 3 format.
+            <br><br><strong style="color:var(--text-primary)">OncoVAX-specific risk:</strong> Novel autologous product = additional CBER review complexity. Distributed model with multiple hospitals and potentially different processing centres. If any CMC section is incomplete at BLA → Complete Response Letter or RTF.
+            <br><br><strong style="color:#4ade80">Action:</strong> Begin CMC module construction now. Schedule Type C FDA meeting for CMC alignment. Identify CDMO partners and FEI numbers. Complete facility inspections pre-BLA. Cross-check planned BLA Module 3 against RTF MAPP's explicit CMC content expectations.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FDA Scrutiny Points -->
+    <div class="glass-card" style="padding:24px">
+      <h3 style="font-size:.95rem;font-weight:600;margin-bottom:6px">Likely FDA Scrutiny Points at BLA</h3>
+      <p style="font-size:.78rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.5">Based on current OPQ MAPPs and biologics review expectations, FDA would almost certainly probe these five areas. Preparing comprehensive answers before BLA submission is critical to avoiding a Complete Response Letter.</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border);font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+          <span style="color:var(--text-primary);font-weight:600">1.</span> "How does the clinical-trial manufacturing process compare to the proposed commercial process?" — <strong style="color:#f87171">Comparability protocol + bridging data required</strong>
+        </div>
+        <div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border);font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+          <span style="color:var(--text-primary);font-weight:600">2.</span> "What is the validated sterility assurance strategy for a product administered before 14-day sterility completion?" — <strong style="color:#f87171">Rapid methods + parametric release validation</strong>
+        </div>
+        <div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border);font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+          <span style="color:var(--text-primary);font-weight:600">3.</span> "How is patient identity assured from tumour collection through administration?" — <strong style="color:#fbbf24">Electronic CoI/CoC system audit</strong>
+        </div>
+        <div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border);font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+          <span style="color:var(--text-primary);font-weight:600">4.</span> "What PPQ data demonstrate consistency across representative patient lots?" — <strong style="color:#fbbf24">Commercial-scale PPQ campaign</strong>
+        </div>
+        <div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border);font-size:.78rem;color:var(--text-secondary);line-height:1.5">
+          <span style="color:var(--text-primary);font-weight:600">5.</span> "Has the CDMO/CMO facility been inspected and is it GMP-compliant?" — <strong style="color:#fbbf24">Pre-approval facility inspection</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== SUB-PAGE 3e: LIKELY FDA QUESTIONS ======== -->
+  <div id="page-questions" class="sub-page">
+    <div style="margin-bottom:24px">
+      <h2 class="section-title">Likely FDA Questions at BLA Review</h2>
+      <p class="section-desc">Based on 2026 regulatory expectations, these are the 20 questions FDA reviewers are most likely to raise during OncoVAX's BLA review. Each includes the rationale for why FDA would ask, a risk rating, and a recommended sponsor response. Questions are organised across five categories — click any to expand the full analysis with source links.</p>
+    </div>
+
+    <!-- Category filter -->
+    <div style="display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="filter-btn active" onclick="filterQuestions('all',this)">All (20)</button>
+      <button class="filter-btn" onclick="filterQuestions('design',this)">Trial Design (5)</button>
+      <button class="filter-btn" onclick="filterQuestions('population',this)">Patient Population (4)</button>
+      <button class="filter-btn" onclick="filterQuestions('biomarker',this)">Biomarkers (3)</button>
+      <button class="filter-btn" onclick="filterQuestions('cmc',this)">CMC / Mfg (4)</button>
+      <button class="filter-btn" onclick="filterQuestions('ops',this)">Operational (4)</button>
+    </div>
+
+    <!-- Risk summary bar -->
+    <div class="glass-card" style="padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:24px">
+      <div style="font-size:.78rem;color:var(--text-muted)">Risk Distribution:</div>
+      <div style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block"></span><span style="font-size:.78rem;color:var(--text-secondary)"><strong style="color:#f87171">8</strong> High</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block"></span><span style="font-size:.78rem;color:var(--text-secondary)"><strong style="color:#fbbf24">8</strong> Medium-High</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#eab308;display:inline-block"></span><span style="font-size:.78rem;color:var(--text-secondary)"><strong style="color:#eab308">4</strong> Medium</span></div>
+    </div>
+
+    <!-- ===== TRIAL DESIGN ===== -->
+    <div style="margin-bottom:8px"><h3 style="font-size:.85rem;font-weight:600;color:var(--accent-blue);text-transform:uppercase;letter-spacing:.06em">Trial Design</h3></div>
+
+    <div class="fda-q" data-cat="design" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:.7rem;font-weight:700;color:var(--text-muted);min-width:20px">Q1</span>
+              <span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span>
+            </div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">DFS as Primary Endpoint Without Robust OS Demonstration</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"How persuasive is a DFS primary endpoint, without a clear OS benefit, for stage II colon cancer in the current regulatory environment?"</div>
+          </div>
+        </div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div>
+              <div style="font-weight:600;color:#f87171;margin-bottom:4px">Why FDA Would Ask</div>
+              FDA's endpoints guidance states that OS remains the gold standard and DFS has supported approval only in selected adjuvant settings where recurrence is morbid and effects are large. In Stage II colon cancer, surgery alone cures &gt;80% of patients and adjuvant chemo offers at most ~5% absolute OS benefit. This raises the bar for approving a vaccine on DFS alone. <a href="https://www.fda.gov/media/71195/download" target="_blank" class="source-link">[FDA 2018]</a> <a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" class="source-link">[PMC]</a>
+            </div>
+            <div>
+              <div style="font-weight:600;color:#4ade80;margin-bottom:4px">Recommended Response</div>
+              1) Pre-specify and rigorously analyse OS with long-term follow-up, even if not primary. 2) Position DFS as clinically meaningful by emphasising recurrences often require morbid surgery or systemic therapy. 3) Provide sensitivity analyses (excluding second primaries, adjusting for salvage therapy). 4) Engage FDA early (Type C / pre-BLA) to confirm DFS-driven package supplemented by mature OS. <a href="https://www.fda.gov/media/71195/download" target="_blank" class="source-link">[FDA Endpoints]</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="design" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q2</span>
+              <span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span>
+            </div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Surgery-Only Control Arm in an Era of Risk-Adapted ACT</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"Why is surgery alone used as the control for all stage II patients, including those with high-risk features now commonly offered adjuvant chemotherapy?"</div>
+          </div>
+        </div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div>
+              <div style="font-weight:600;color:#f87171;margin-bottom:4px">Why FDA Would Ask</div>
+              NCCN and ASCO recommend ACT for high-risk Stage II (T4, LVI, PNI, perforation, &lt;12 nodes). DYNAMIC shows ctDNA+ patients have &gt;80% recurrence risk without adjuvant therapy. Randomising such patients to no chemo may not reflect US SoC and raises ethical concerns. ICH E10 stresses control must reflect accepted therapy. <a href="https://pubmed.ncbi.nlm.nih.gov/34936379/" target="_blank" class="source-link">[ASCO 2022]</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9701133/" target="_blank" class="source-link">[DYNAMIC]</a>
+            </div>
+            <div>
+              <div style="font-weight:600;color:#4ade80;margin-bottom:4px">Recommended Response</div>
+              1) Demonstrate how high-risk features were handled (exclusion, stratification, post-recurrence chemo). 2) Show consistent DFS benefit where surgery-alone is accepted (low-risk or MSI-H). 3) Propose labelling aligned to populations where surgery-alone is reasonable. 4) Anchor to 21 CFR 314.126(b)(2) allowing "no treatment concurrent control" with objective measures. <a href="https://www.law.cornell.edu/cfr/text/21/314.126" target="_blank" class="source-link">[21 CFR 314.126]</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="design" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q3</span>
+              <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MED-HIGH</span>
+            </div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Absence of ctDNA/MRD in the Trial Design</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"Why does the pivotal study not incorporate ctDNA/MRD assessment, given strong emerging data and FDA's growing interest in MRD?"</div>
+          </div>
+        </div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div>
+              <div style="font-weight:600;color:#fbbf24;margin-bottom:4px">Why FDA Would Ask</div>
+              DYNAMIC trial shows ctDNA-guided management in Stage II reduces chemo without compromising RFS. FDA has issued MRD guidance for haematologic malignancies and is actively funding ctDNA MRD research for solid tumours including CRC. Multiple ctDNA-guided colon trials have launched (e.g., NCT05529615). Absence of ctDNA data makes it harder to understand in whom OncoVAX works. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9701133/" target="_blank" class="source-link">[DYNAMIC]</a> <a href="https://clinicaltrials.gov/study/NCT05529615" target="_blank" class="source-link">[NCT05529615]</a>
+            </div>
+            <div>
+              <div style="font-weight:600;color:#4ade80;margin-bottom:4px">Recommended Response</div>
+              1) Retrospectively test ctDNA on stored plasma if biospecimens banked. 2) Conduct exploratory analyses by ctDNA status (benefit in ctDNA+ vs ctDNA−). 3) Commit to prospective ctDNA-integrated trials as post-marketing studies. 4) Frame ACTIVE as a "biologic-era foundational trial" with roadmap for ctDNA-era precision use. <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/biomarker-qualification-evidentiary-framework" target="_blank" class="source-link">[FDA Biomarker]</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="design" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q4</span>
+              <span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MED-HIGH</span>
+            </div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Handling of OS if DFS Improves but OS Does Not</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"How will FDA interpret the benefit–risk if OncoVAX significantly improves DFS, but OS is unchanged due to effective salvage therapies or competing mortality?"</div>
+          </div>
+        </div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div><div style="font-weight:600;color:#fbbf24;margin-bottom:4px">Why FDA Would Ask</div>In Stage II, OS is already high and many recurrences can be treated with effective systemic therapy or metastasectomy. OCE discussions on surrogate endpoints emphasise that DFS gains without OS benefit can undermine approvability or force narrower labels. Prior OncoVAX data showed ~57% relative RR reduction in recurrence-free interval for Stage II but OS was not statistically significant. <a href="https://www.fda.gov/media/71195/download" target="_blank" class="source-link">[FDA]</a> <a href="https://pure.johnshopkins.edu" target="_blank" class="source-link">[Johns Hopkins]</a></div>
+            <div><div style="font-weight:600;color:#4ade80;margin-bottom:4px">Recommended Response</div>1) Pre-define clinically meaningful DFS thresholds based on prior Phase III efficacy. 2) Provide granular recurrence pattern analyses (local vs distant, resectable vs non-resectable). 3) Conduct quality-of-life and health-economic analyses analogous to Uyl-de Groot et al. 4) Emphasise reduction in morbid interventions and treatment-free survival. <a href="https://pure.johnshopkins.edu" target="_blank" class="source-link">[Uyl-de Groot]</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="design" style="margin-bottom:20px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q5</span>
+              <span class="badge" style="background:rgba(234,179,8,0.12);color:#eab308">MEDIUM</span>
+            </div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Event Definition and Adjudication of Recurrence</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"Is the definition of recurrence and the process of event adjudication sufficiently robust and blinded?"</div>
+          </div>
+        </div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div><div style="font-weight:600;color:#eab308;margin-bottom:4px">Why FDA Would Ask</div>21 CFR 314.126 requires "well-defined and reliable" methods of assessing response with minimised bias. The ACTIVE trial is open-label without placebo. Without centralised, blinded endpoint adjudication, detection or timing of recurrence could be influenced by differential surveillance intensity. <a href="https://www.law.cornell.edu/cfr/text/21/314.126" target="_blank" class="source-link">[21 CFR]</a></div>
+            <div><div style="font-weight:600;color:#4ade80;margin-bottom:4px">Recommended Response</div>1) Define recurrence events in detail (local, regional, distant; pathologic vs radiologic; second primaries). 2) Implement independent, blinded central adjudication. 3) Provide analyses using different censoring rules showing robustness. 4) Describe handling of missing data per ICH E9(R1) on estimands.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PATIENT POPULATION ===== -->
+    <div style="margin-bottom:8px"><h3 style="font-size:.85rem;font-weight:600;color:var(--accent-blue);text-transform:uppercase;letter-spacing:.06em">Patient Population</h3></div>
+
+    <div class="fda-q" data-cat="population" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q6</span><span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Adequacy of Risk Enrichment in Stage II</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"Is the enrolled population sufficiently enriched for recurrence risk to justify adjuvant vaccination and demonstrate a clinically meaningful effect?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div><div style="font-weight:600;color:#f87171;margin-bottom:4px">Why FDA Would Ask</div>Most unselected Stage II patients do well with surgery alone; recurrence risk is concentrated in high-risk subsets (T4, inadequate node sampling, ctDNA+). Treating a largely low-risk population risks diluting effect size. FDA expects enrichment in adjuvant settings where baseline risk is modest. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9701133/" target="_blank" class="source-link">[DYNAMIC]</a></div>
+            <div><div style="font-weight:600;color:#4ade80;margin-bottom:4px">Recommended Response</div>1) Provide baseline risk stratification (T stage, node count, LVI/PNI, obstruction, grade). 2) Highlight large absolute reductions in distant relapse in key subgroups. 3) Propose refining target population for labelling (e.g., clinically high-risk or ctDNA+ Stage II) with confirmatory studies.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="population" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q7</span><span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MED-HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Management of T4 and Very High-Risk Stage II Patients</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"Were T4 and very high-risk patients optimally managed within the trial, and how will this affect labelling?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div><div style="font-weight:600;color:#fbbf24;margin-bottom:4px">Why FDA Would Ask</div>NCCN highlights T4 as particularly high-risk, often treated similar to low-risk Stage III. If ACTIVE randomised such patients to surgery alone ± vaccine, without chemo, results may not generalise to current practice where these patients receive FOLFOX/CAPOX. <a href="https://pubmed.ncbi.nlm.nih.gov/34936379/" target="_blank" class="source-link">[NCCN/ASCO]</a></div>
+            <div><div style="font-weight:600;color:#4ade80;margin-bottom:4px">Recommended Response</div>1) Provide detailed subgroup data for T4 including actual off-protocol chemo receipt. 2) Propose initial indication focused on non-T4 or moderate-risk Stage II. 3) Design follow-on trial of OncoVAX + standard chemo vs chemo alone in high-risk Stage II / low-risk Stage III.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="population" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q8</span><span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">MSI/MMR Status and Heterogeneity of Treatment Effect</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"How is MSI/MMR status incorporated into eligibility, stratification, and efficacy analyses?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div><div style="font-weight:600;color:#f87171;margin-bottom:4px">Why FDA Would Ask</div>MSI-H/dMMR tumours have better prognosis and may derive limited benefit from fluoropyrimidine ACT. NCCN now recommends universal MSI/MMR testing and explicitly uses it to guide adjuvant decisions. Given OncoVAX's immune mechanism, efficacy may differ by MSI/MMR, BRAF, or genomic features. Lack of pre-specified MSI/MMR analyses would be a major deficiency. <a href="https://pubmed.ncbi.nlm.nih.gov/34936379/" target="_blank" class="source-link">[NCCN]</a></div>
+            <div><div style="font-weight:600;color:#4ade80;margin-bottom:4px">Recommended Response</div>1) Demonstrate MSI/MMR testing was performed or reconstruct centrally on stored tumour tissue. 2) Pre-specify subgroup analyses by MSI/MMR and BRAF/KRAS with interaction tests. 3) If benefit confined to MSS/pMMR, propose biomarker-defined indication. 4) Align with NCCN/ESMO that MMR status is part of adjuvant decision-making.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="population" style="margin-bottom:20px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q9</span><span class="badge" style="background:rgba(234,179,8,0.12);color:#eab308">MEDIUM</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Representativeness of Population for US Practice</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"Is the ACTIVE population (geography, age, comorbidities, race/ethnicity) representative of contemporary US stage II colon cancer patients?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.78rem;color:var(--text-secondary);line-height:1.6">
+            <div><div style="font-weight:600;color:#eab308;margin-bottom:4px">Why FDA Would Ask</div>Earlier OncoVAX trials were European with differences in surgical practice, pathology standards, and ACT use. FDA stresses pivotal populations should reflect intended treatment population. <a href="https://pure.johnshopkins.edu" target="_blank" class="source-link">[Uyl-de Groot]</a></div>
+            <div><div style="font-weight:600;color:#4ade80;margin-bottom:4px">Recommended Response</div>1) Provide demographic comparisons to US NCCN-type cohorts. 2) If differences are material, propose post-marketing observational studies in US practice, particularly in older and under-represented minorities.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BIOMARKERS ===== -->
+    <div style="margin-bottom:8px"><h3 style="font-size:.85rem;font-weight:600;color:var(--accent-blue);text-transform:uppercase;letter-spacing:.06em">Biomarkers & Translational Data</h3></div>
+
+    <div class="fda-q" data-cat="biomarker" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q10</span><span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MED-HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Breadth of Tumour Biology Characterisation</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"Will the trial capture tumour biology (MSI/MMR, BRAF, KRAS, genomic profiling) sufficiently for precision use?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">Modern colon cancer management relies heavily on MSI/MMR and key driver mutations. FDA's biomarker qualification framework emphasises clear characterisation. Without a robust biomarker dataset, it's difficult to identify subgroups deriving greatest benefit. <strong style="color:#4ade80">Action:</strong> Ensure MSI/MMR, BRAF, KRAS centrally tested. Conduct exploratory analyses by biomarker status. Bank sufficient tissue for future profiling (TCR sequencing, neoantigen load, WES). <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/biomarker-qualification-evidentiary-framework" target="_blank" class="source-link">[FDA Biomarker Framework]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="biomarker" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q11</span><span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Immune Monitoring and Correlates of Potency</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"What immune-monitoring strategy links OncoVAX's mechanism to clinical response and supports potency assay development?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">FDA's 2011 potency guidance defines potency as the product's capacity "to effect a given result" per 21 CFR 600.3(s) and 610.10. It emphasises assays reflecting relevant biological activity for release, stability, and comparability. Prior OncoVAX experience showed vaccine-induced CTL responses correlating with clinical benefit. <strong style="color:#4ade80">Action:</strong> Implement predefined immune-monitoring plan (peripheral T-cell responses, TIL, cytokine profiles). Explore correlations with DFS/OS. Use data to support/refine potency assay matrix for CMC. <a href="https://www.fda.gov/media/79856/download" target="_blank" class="source-link">[FDA Potency 2011]</a> <a href="https://pure.johnshopkins.edu" target="_blank" class="source-link">[Johns Hopkins]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="biomarker" style="margin-bottom:20px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q12</span><span class="badge" style="background:rgba(234,179,8,0.12);color:#eab308">MEDIUM</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Future-Proofing for ctDNA/MRD and Precision Use</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"How will the sponsor ensure exploratory biomarker data (especially ctDNA) are available for future precision positioning?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">ctDNA MRD is rapidly moving from research to clinical utility. A BLA lacking prospective or banked samples may be viewed as non-future-proof, limiting lifecycle options. <strong style="color:#4ade80">Action:</strong> Confirm serial plasma (and germline DNA) banked at key timepoints. Outline a biomarker roadmap: validate ctDNA strata in ACTIVE → ctDNA-enriched OncoVAX trials. Consider participation in FDA-sponsored MRD initiatives. <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/hematologic-malignancies-regulatory-considerations-use-minimal-residual-disease-development-drug-and" target="_blank" class="source-link">[FDA MRD]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CMC / MANUFACTURING ===== -->
+    <div style="margin-bottom:8px"><h3 style="font-size:.85rem;font-weight:600;color:var(--accent-blue);text-transform:uppercase;letter-spacing:.06em">CMC / Manufacturing (Autologous Product)</h3></div>
+
+    <div class="fda-q" data-cat="cmc" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q13</span><span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Lot-to-Lot Comparability and Single-Patient "Lots"</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"How will lot-to-lot comparability be demonstrated when each autologous batch constitutes an individual lot?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">21 CFR 601.2 requires BLAs include data showing safety, purity, and potency. 21 CFR 610.1 mandates all required tests before lot release — even for single-patient products. <strong style="color:#4ade80">Action:</strong> Define CQAs (viable cell count, viability, sterility, surface markers, BCG content). Demonstrate via PPQ that manufacturing consistently delivers within spec across many patients/sites. Establish statistical process control across batches. Build comparability protocol for anticipated changes per 21 CFR 601.12. <a href="https://www.law.cornell.edu/cfr/text/21/601.2" target="_blank" class="source-link">[21 CFR 601.2]</a> <a href="https://www.law.cornell.edu/cfr/text/21/610.1" target="_blank" class="source-link">[21 CFR 610.1]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="cmc" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q14</span><span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Potency Assay Strategy for Autologous Tumour Cell Vaccine</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"What is the potency assay strategy, and how does it relate to mechanism of action and clinical benefit?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">FDA's potency guidance reiterates 21 CFR 600.3(s) — tests must be "specifically designed for each product." For a tumour-cell vaccine, simple cell-count/viability are unlikely sufficient. <strong style="color:#4ade80">Action:</strong> Develop multi-component potency strategy (biologic assays: in vitro T-cell activation, cytokine release against autologous tumour antigens + analytical assays). Use prior trial data correlating immune responses with clinical benefit to justify potency markers. Validate per guidance (accuracy, precision, specificity). <a href="https://www.fda.gov/media/79856/download" target="_blank" class="source-link">[FDA Potency]</a> <a href="https://www.law.cornell.edu/cfr/text/21/600.3" target="_blank" class="source-link">[21 CFR 600.3]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="cmc" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q15</span><span class="badge" style="background:var(--accent-red-dim);color:#f87171">HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Chain-of-Identity (COI) and Chain-of-Custody (COC)</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"How are COI/COC systems implemented and validated to ensure each vaccine dose derives from — and returns to — the correct patient?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">FACT/AABB standards define COI/COC as permanent, auditable documentation linking donor, product, and recipient. FDA's CGMP regulations (21 CFR Parts 210, 211, 600, 610) require labelling and documentation controls. Errors are high-impact and have been a focus of recent CAR-T inspections. <strong style="color:#4ade80">Action:</strong> Provide detailed descriptions and validation data for electronic tracking systems across all nodes (surgical centres, pathology, central manufacturing, infusion sites). Demonstrate mock end-to-end COI/COC audits including mis-label scenarios. Align with FACT cell-therapy standards. <a href="https://factglobal.org/" target="_blank" class="source-link">[FACT]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="cmc" style="margin-bottom:20px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q16</span><span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MED-HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Process Validation for an Autologous Biologic</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"What process validation approach is proposed, and how does it meet BLA expectations?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">MAPP 5015.13 states Stage 2 PV data are generally necessary at BLA. 21 CFR 601.20 and 601.2 require evidence that both product and facility meet standards for biologics licensing. Autologous products complicate traditional PPQ but are not exempt. <strong style="color:#4ade80">Action:</strong> Present PPQ strategy using representative patient batches across sites, focusing on process parameters and CQAs. Include microbial control, shipping/hold-time validation, rapid release test robustness. Discuss with CBER whether staged/concurrent validation flexibilities apply. <a href="https://www.fda.gov/media/164945/download" target="_blank" class="source-link">[MAPP 5015.13]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== OPERATIONAL EXECUTION ===== -->
+    <div style="margin-bottom:8px"><h3 style="font-size:.85rem;font-weight:600;color:var(--accent-blue);text-transform:uppercase;letter-spacing:.06em">Operational Execution</h3></div>
+
+    <div class="fda-q" data-cat="ops" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q17</span><span class="badge" style="background:rgba(234,179,8,0.12);color:#eab308">MEDIUM</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Practical Execution of Tumour Collection and Vaccine Manufacturing</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"How will operational reliability of tumour procurement, processing within 48 hours, and timely administration across diverse sites be ensured?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">Prior OncoVAX experience notes processing within 48 hours and minimum viable cell count are required. Logistical failures cause missed doses, affecting safety and interpretability. <strong style="color:#4ade80">Action:</strong> Provide manufacturing success rates. Standardise and audit surgical/pathology procedures. Define in SAP how patients with incomplete vaccination are handled (ITT vs per-protocol estimands per ICH E9(R1)). <a href="https://pure.johnshopkins.edu" target="_blank" class="source-link">[Uyl-de Groot]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="ops" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q18</span><span class="badge" style="background:rgba(234,179,8,0.12);color:#eab308">MEDIUM</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Control of Protocol Deviations Affecting DFS</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"How were protocol deviations that could influence DFS (off-schedule imaging, early drop-out, missing scans) prevented and handled?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">Open-label oncology trials are vulnerable to differential follow-up intensity and unscheduled imaging. <strong style="color:#4ade80">Action:</strong> Describe systematic deviation monitoring and corrective actions. Present predefined sensitivity analyses showing DFS robustness. Align with ICH E6/E9 on documentation. <a href="https://www.law.cornell.edu/cfr/text/21/314.126" target="_blank" class="source-link">[21 CFR 314.126]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="ops" style="margin-bottom:12px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q19</span><span class="badge" style="background:var(--accent-amber-dim);color:#fbbf24">MED-HIGH</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Central Adjudication of Recurrence and Long-Term Follow-up</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"Is there central, blinded adjudication and adequate long-term follow-up for OS and late toxicities?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">FDA's oncology endpoint guidance notes importance of independent review to minimise bias in open-label settings. CGT guidance emphasises prolonged biologic effects and unique late risks. <strong style="color:#4ade80">Action:</strong> Fully describe adjudication charter, blinding, and concordance with local assessments. Ensure long-term follow-up (≥10 years) for late recurrences, second primaries, autoimmune phenomena. Integrate into existing registries. <a href="https://www.fda.gov/media/71195/download" target="_blank" class="source-link">[FDA Endpoints]</a> <a href="https://www.fda.gov/media/106369/download" target="_blank" class="source-link">[FDA CGT 2015]</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fda-q" data-cat="ops" style="margin-bottom:20px">
+      <div class="glass-card" style="padding:18px;cursor:pointer" onclick="this.querySelector('.q-detail').style.display=this.querySelector('.q-detail').style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:.7rem;font-weight:700;color:var(--text-muted)">Q20</span><span class="badge" style="background:rgba(234,179,8,0.12);color:#eab308">MEDIUM</span></div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Data Integrity, Site Performance, and Inspection Readiness</div>
+            <div style="font-size:.75rem;color:var(--text-muted);font-style:italic">"Are data integrity, site performance, and manufacturing records robust enough for a BLA inspection?"</div>
+        </div></div>
+        <div class="q-detail" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text-secondary);line-height:1.6">FDA MAPPs on review practice, CGMP, and BLA assessments emphasise cross-centre coordination, facility inspections, and data quality. Autologous therapies have historically generated inspectional findings around documentation, COI/COC, and deviation management. <strong style="color:#4ade80">Action:</strong> Conduct internal mock pre-approval inspections across manufacturing and key clinical sites. Focus on COI/COC, batch records, deviation/CAPA. Ensure MAPP-consistent documentation of OPQ/OND/CBER interactions. <a href="https://www.fda.gov/media/135039/download" target="_blank" class="source-link">[MAPP 5017.1]</a></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div style="margin-top:40px;padding-top:20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:.75rem;font-weight:600;color:var(--text-muted)">Powered by LeafAI</span>
+      <span style="font-size:.68rem;color:var(--text-muted)">— AI-Driven Regulatory Intelligence</span>
+    </div>
+    <div style="font-size:.68rem;color:var(--text-muted)">This report was generated using AI and should be reviewed by qualified professionals before use in decision-making.</div>
+  </div>
+</main>
+
+<script>
+function showSubPage(id,btn){
+  document.querySelectorAll('.sub-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg){pg.classList.add('active');pg.classList.remove('fade-in');void pg.offsetWidth;pg.classList.add('fade-in')}
+  btn.classList.add('active');
+}
+
+function toggleDrilldown(row){
+  const ex=row.nextElementSibling;
+  if(ex&&ex.classList.contains('expand-row')){ex.classList.toggle('open');const ch=row.querySelector('.drilldown-chevron');if(ch)ch.classList.toggle('open')}
+}
+
+function toggleTimelineDetail(node){
+  const d=node.querySelector('.timeline-detail');
+  if(d)d.style.display=d.style.display==='none'?'block':'none';
+}
+
+function filterTimeline(level,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.timeline-node').forEach(n=>{
+    if(level==='all')n.style.display='';
+    else n.style.display=n.dataset.risk===level?'':'none';
+  });
+}
+
+function filterQuestions(cat,btn){
+  // Only affect filter buttons within the questions page
+  btn.parentElement.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.fda-q').forEach(q=>{
+    if(cat==='all')q.style.display='';
+    else q.style.display=q.dataset.cat===cat?'':'none';
+  });
+  // Also show/hide category headers
+  document.querySelectorAll('#page-questions h3').forEach(h=>{
+    if(cat==='all')h.parentElement.style.display='';
+    // else keep them for context
+  });
+}
+</script>
+</body>
+</html>

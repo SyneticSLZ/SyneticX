@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaf Intelligence — Competition | OncoVAX</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #111827;
+      --bg-card: #151d2e;
+      --bg-card-hover: #1a2438;
+      --border: #1e293b;
+      --border-light: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-green: #22c55e;
+      --accent-green-dim: rgba(34, 197, 94, 0.15);
+      --accent-red: #ef4444;
+      --accent-red-dim: rgba(239, 68, 68, 0.12);
+      --accent-amber: #f59e0b;
+      --accent-amber-dim: rgba(245, 158, 11, 0.12);
+      --accent-blue: #3b82f6;
+      --accent-blue-dim: rgba(59, 130, 246, 0.12);
+      --accent-purple: #a855f7;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(ellipse 80% 60% at 10% 0%, rgba(34,197,94,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 100%, rgba(59,130,246,0.03) 0%, transparent 60%);
+    }
+
+    code, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .glass-card {
+      background: linear-gradient(135deg, rgba(21,29,46,0.95), rgba(17,24,39,0.9));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .glass-card:hover {
+      border-color: var(--border-light);
+    }
+
+    .source-link {
+      color: var(--accent-green);
+      text-decoration: none;
+      font-size: 0.7rem;
+      font-weight: 500;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      vertical-align: super;
+    }
+    .source-link:hover { opacity: 1; text-decoration: underline; }
+
+    .tab-btn {
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 0.825rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+    .tab-btn.active {
+      color: var(--accent-green);
+      background: var(--accent-green-dim);
+      border-color: rgba(34,197,94,0.2);
+    }
+
+    .nav-pill {
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-pill:hover { color: var(--text-secondary); }
+    .nav-pill.active {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .rag-red { color: #ef4444; }
+    .rag-amber { color: #f59e0b; }
+    .rag-green { color: #22c55e; }
+    .rag-bg-red { background: var(--accent-red-dim); border: 1px solid rgba(239,68,68,0.2); }
+    .rag-bg-amber { background: var(--accent-amber-dim); border: 1px solid rgba(245,158,11,0.2); }
+    .rag-bg-green { background: var(--accent-green-dim); border: 1px solid rgba(34,197,94,0.2); }
+    .rag-bg-blue { background: var(--accent-blue-dim); border: 1px solid rgba(59,130,246,0.2); }
+
+    .threat-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 2px;
+    }
+
+    .expand-row { display: none; }
+    .expand-row.open { display: table-row; }
+
+    .drilldown-toggle {
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .drilldown-toggle:hover { background: rgba(255,255,255,0.03); }
+
+    .drilldown-chevron {
+      transition: transform 0.2s;
+      display: inline-block;
+    }
+    .drilldown-chevron.open { transform: rotate(90deg); }
+
+    table { border-collapse: separate; border-spacing: 0; }
+    th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    td {
+      padding: 12px 14px;
+      font-size: 0.825rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(30,41,59,0.5);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    .callout {
+      background: linear-gradient(135deg, rgba(34,197,94,0.08), rgba(59,130,246,0.06));
+      border-left: 3px solid var(--accent-green);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+    }
+
+    .pulse {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sub-page { display: none; }
+    .sub-page.active { display: block; }
+
+    .stat-card {
+      background: linear-gradient(135deg, rgba(21,29,46,0.9), rgba(17,24,39,0.8));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .filter-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover { border-color: var(--border-light); color: var(--text-secondary); }
+    .filter-btn.active { border-color: rgba(34,197,94,0.3); color: var(--accent-green); background: var(--accent-green-dim); }
+
+    .competitor-card {
+      background: linear-gradient(135deg, rgba(21,29,46,0.95), rgba(17,24,39,0.85));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      transition: all 0.25s;
+      cursor: default;
+    }
+    .competitor-card:hover { border-color: var(--border-light); transform: translateY(-1px); }
+
+    .bubble-chart-container {
+      position: relative;
+      height: 360px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(17,24,39,0.5);
+    }
+
+    .horizon-bubble {
+      position: absolute;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.65rem;
+      font-weight: 500;
+      line-height: 1.2;
+      padding: 4px;
+      transition: transform 0.2s;
+      cursor: default;
+    }
+    .horizon-bubble:hover { transform: scale(1.08); z-index: 10; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .section-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 800px;
+    }
+    .section-desc a { color: var(--accent-green); }
+
+    .flowchart-node {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+    .flowchart-node.highlight {
+      border-color: rgba(34,197,94,0.3);
+      background: var(--accent-green-dim);
+      color: var(--accent-green);
+    }
+    .flowchart-arrow {
+      width: 2px;
+      height: 20px;
+      background: var(--border-light);
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== TOP HEADER BAR ===== -->
+<header style="background: linear-gradient(180deg, rgba(17,24,39,0.98), rgba(10,14,23,0.95)); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px);">
+  <div style="max-width: 1400px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;">
+    
+    <!-- Logo Section -->
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div style="position: relative;">
+        <img src="../leaf.png" alt="Leaf Intelligence" style="height: 48px; width: 48px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.3));" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div style="display: none; height: 40px; width: 40px; border-radius: 10px; background: var(--accent-green-dim); align-items: center; justify-content: center; font-size: 1.2rem;">🍃</div>
+      </div>
+      <div style="display: flex; flex-direction: column;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.05rem; font-weight: 600; color: #e2e8f0;">Leaf Intelligence</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <div style="width: 5px; height: 5px; background: #4ade80; border-radius: 50;" class="pulse"></div>
+          <span style="font-size: 0.7rem; color: var(--text-muted);">AI Research Platform</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Nav Pills -->
+    <nav style="display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.03); border-radius: 24px; padding: 4px 6px; border: 1px solid var(--border);">
+      <button class="nav-pill" onclick="window.location='index.html'">Dashboard</button>
+      <button class="nav-pill" onclick="window.location='page3-regulatory.html'">Regulatory</button>
+      <button class="nav-pill" onclick="window.location='page2-trial-design.html'">Clinical</button>
+      <button class="nav-pill active">Competition</button>
+      <button class="nav-pill" onclick="window.location='page5-operations.html'">Operations</button>
+    </nav>
+
+    <!-- Right Side -->
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="font-size: 0.75rem; color: var(--text-muted);">OncoVAX® — NCT02448173</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== PAGE CONTAINER ===== -->
+<main style="max-width: 1400px; margin: 0 auto; padding: 24px 28px 60px;">
+  
+  <!-- Page Title -->
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Tab 4</span>
+      <span style="color: var(--text-muted); font-size: 0.7rem;">›</span>
+      <span style="font-size: 0.75rem; color: var(--text-secondary);">Competitive Intelligence</span>
+    </div>
+    <h1 style="font-size: 1.6rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Competition</h1>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.55; max-width: 720px;">Track every scientific, clinical and commercial threat to OncoVAX. Identify what threatens approval, adoption and market position — and where OncoVAX is uniquely positioned.</p>
+  </div>
+
+  <!-- Sub-Navigation Tabs -->
+  <div style="display: flex; gap: 6px; margin-bottom: 28px; flex-wrap: wrap;">
+    <button class="tab-btn active" onclick="showSubPage('soc', this)">
+      <span style="margin-right: 6px;">📋</span> Standard of Care
+    </button>
+    <button class="tab-btn" onclick="showSubPage('mrd', this)">
+      <span style="margin-right: 6px;">🧬</span> MRD / ctDNA Ecosystem
+    </button>
+    <button class="tab-btn" onclick="showSubPage('competitors', this)">
+      <span style="margin-right: 6px;">⚔️</span> Vaccine Competitors
+    </button>
+    <button class="tab-btn" onclick="showSubPage('horizon', this)">
+      <span style="margin-right: 6px;">🔭</span> Future Threats
+    </button>
+  </div>
+
+  <!-- ======================================================== -->
+  <!--  SUB-PAGE 4a: STANDARD OF CARE                           -->
+  <!-- ======================================================== -->
+  <div id="page-soc" class="sub-page active fade-in">
+
+    <!-- Intro -->
+    <div style="margin-bottom: 28px;">
+      <h2 class="section-title">Current Standard of Care — Stage II Colon Cancer</h2>
+      <p class="section-desc">
+        After curative resection, Stage II colon cancer management hinges on risk stratification. For standard-risk T3N0 patients, observation alone is guideline-concordant — no adjuvant chemotherapy (ACT) is routinely recommended 
+        <a href="https://pubmed.ncbi.nlm.nih.gov/34936379/" target="_blank" class="source-link">[ASCO 2022]</a>. 
+        High-risk patients (T4, &lt;12 nodes, LVI, perforation) may be offered fluoropyrimidines ± oxaliplatin, but the absolute 5-year DFS benefit is only ~3–4% with considerable toxicity 
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7458621/" target="_blank" class="source-link">[PMC]</a>. 
+        This creates a large, underserved population — the exact space OncoVAX targets.
+      </p>
+    </div>
+
+    <!-- Two-column layout: Decision tree + Cost chart -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+      
+      <!-- Decision Tree -->
+      <div class="glass-card" style="padding: 24px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+          <h3 style="font-size: 0.95rem; font-weight: 600;">Post-Surgical Decision Tree (2026)</h3>
+          <span style="font-size: 0.65rem; color: var(--text-muted); background: rgba(255,255,255,0.04); padding: 3px 8px; border-radius: 4px;">Stage II Colon</span>
+        </div>
+
+        <!-- Flowchart -->
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 0;">
+          <div class="flowchart-node" style="width: 85%; font-weight: 600; color: var(--text-primary);">
+            Curative Resection (R0, ≥12 lymph nodes)
+            <a href="https://www.mdanderson.org/for-physicians/clinical-tools-resources/clinical-practice-algorithms/cancer-treatment-algorithms.html" target="_blank" class="source-link">[MD Anderson]</a>
+          </div>
+          <div class="flowchart-arrow"></div>
+          <div class="flowchart-node" style="width: 75%;">
+            Risk Stratification
+            <a href="https://pubmed.ncbi.nlm.nih.gov/34936379/" target="_blank" class="source-link">[ASCO 2022]</a>
+          </div>
+          <div style="display: flex; width: 100%; margin-top: 12px; gap: 10px;">
+            
+            <!-- Standard Risk -->
+            <div style="flex: 1;">
+              <div class="flowchart-node highlight" style="font-size: 0.75rem; min-height: 100px;">
+                <div style="font-weight: 600; margin-bottom: 6px; font-size: 0.78rem;">Standard-Risk IIA</div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary);">T3N0 — Observation only</div>
+                <div style="margin-top: 8px; font-size: 0.68rem; font-weight: 600; color: #4ade80;">✅ OncoVAX: OPEN FIELD</div>
+                <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px;">No approved adjuvant exists</div>
+              </div>
+            </div>
+
+            <!-- High Risk features -->
+            <div style="flex: 1;">
+              <div class="flowchart-node" style="font-size: 0.75rem; min-height: 100px; border-color: rgba(245,158,11,0.3);">
+                <div style="font-weight: 600; margin-bottom: 6px; font-size: 0.78rem;">High-Risk IIA</div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary);">T3N0 + features (LVI, PNI, &lt;12 nodes)</div>
+                <div style="margin-top: 6px; font-size: 0.68rem;">Consider ACT — FOLFOX / capecitabine</div>
+                <div style="margin-top: 4px; font-size: 0.68rem; font-weight: 600; color: #fbbf24;">🟡 Strong opportunity</div>
+              </div>
+            </div>
+
+            <!-- T4 -->
+            <div style="flex: 1;">
+              <div class="flowchart-node" style="font-size: 0.75rem; min-height: 100px; border-color: rgba(239,68,68,0.2);">
+                <div style="font-weight: 600; margin-bottom: 6px; font-size: 0.78rem;">IIB / IIC</div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary);">T4N0 — ACT recommended</div>
+                <div style="margin-top: 6px; font-size: 0.68rem;">FOLFOX or CAPOX typical</div>
+                <div style="margin-top: 4px; font-size: 0.68rem; font-weight: 600; color: #f87171;">🔴 Control arm problem</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- dMMR callout -->
+        <div style="margin-top: 16px; padding: 10px 14px; background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.15); border-radius: 8px; font-size: 0.75rem; color: var(--text-secondary);">
+          <span style="font-weight: 600; color: #c084fc;">dMMR/MSI-H (~15% of Stage II)</span> — Surgery alone (excellent prognosis, 5-yr OS ~90%). Single-agent 5-FU is contraindicated (HR for OS 2.95 vs surgery alone).
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7458621/" target="_blank" class="source-link">[PMC]</a>
+        </div>
+      </div>
+
+      <!-- Cost Comparison Chart -->
+      <div class="glass-card" style="padding: 24px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+          <h3 style="font-size: 0.95rem; font-weight: 600;">Treatment Cost Comparison</h3>
+          <span style="font-size: 0.65rem; color: var(--text-muted);">US benchmarks</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+          OncoVAX's historical cost-effectiveness analysis shows &lt;$10,000 per life-year gained
+          <a href="https://pure.johnshopkins.edu" target="_blank" class="source-link">[Johns Hopkins]</a>,
+          implying significant pricing headroom compared to the modest DFS benefit from standard chemotherapy. The chart below places a modelled mid-range price of $75k against current treatment costs.
+        </p>
+        <div style="height: 220px; position: relative;">
+          <canvas id="costChart"></canvas>
+        </div>
+        <div style="margin-top: 12px; font-size: 0.68rem; color: var(--text-muted); line-height: 1.5;">
+          Sources: Surgery costs from US claims analysis <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" class="source-link">[PubMed]</a>; 
+          FOLFOX per-cycle costs from multinational analysis <a href="https://academic.oup.com/" target="_blank" class="source-link">[OUP]</a>;
+          OncoVAX price modelled at $50k–$100k range <a href="https://vaccinogentx.com/oncovax%C2%AE" target="_blank" class="source-link">[Vaccinogen]</a>.
+          FOLFOX total course ($8,640) is calculated from per-cycle data — no independent source for total was found.
+        </div>
+      </div>
+    </div>
+
+    <!-- SoC Data Points Table -->
+    <div class="glass-card" style="padding: 24px; margin-bottom: 24px;">
+      <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px;">Standard of Care — Key Data Points</h3>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+        These figures define the clinical and economic landscape into which OncoVAX must enter. The limited absolute survival benefit of chemotherapy in Stage II — just 1–5% OS improvement across all-comers — means OncoVAX's reported ~20% absolute improvement would be transformative if confirmed in the Phase IIIb.
+      </p>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%;">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Data</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color: var(--text-primary); font-weight: 500;"><span class="drilldown-chevron">›</span> Stage II colon cancer incidence (US, 2025)</td>
+              <td>~107,320 new colon cancer cases; ~28% Stage II → ~30,000 Stage II/yr</td>
+              <td><a href="https://www.ajmc.com/" target="_blank" style="color: var(--accent-green); font-size: 0.75rem;">ajmc.com</a></td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="3" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                  <strong style="color: var(--text-primary);">Why this matters:</strong> The American Cancer Society projects ~107,320 new colon cancer cases in 2025. Historical data suggest ~25–30% present as Stage II (approximation — no single definitive SEER figure found, marked as assumption). Of these, ~60% are "advanced Stage II" (T3-T4), yielding OncoVAX's theoretical addressable pool of ~14,000–18,000 patients/year eligible after accounting for tumor mass requirements, patient fitness, and manufacturing feasibility.
+                  <br><br><em style="color: var(--text-muted);">⚠️ The 28% Stage II proportion and 60% T3-T4 subset are modelling assumptions — no single authoritative source was identified for these exact percentages.</em>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color: var(--text-primary); font-weight: 500;"><span class="drilldown-chevron">›</span> Typical recurrence rate (surgery alone)</td>
+              <td>~10% at 5 years for T3N0; ~30–40% distant metastases for T4N0</td>
+              <td><a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" style="color: var(--accent-green); font-size: 0.75rem;">pmc.ncbi.nlm.nih.gov</a></td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="3" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                  <strong style="color: var(--text-primary);">Clinical context:</strong> Stage II colon cancer patients had 5-year recurrence-free survival of ~90% after surgery alone in single-institution series, with most recurrences occurring within 2–3 years. However, T4N0 ("high-risk Stage II") patients face dramatically worse outcomes — historical US trials report 5-year distant metastasis rates of ~33–40%. This risk differential is why Vaccinogen describes that "1-in-3 of Advanced Stage 2 patients receiving surgery will recur as Stage 4."
+                  <br><br>Sources: <a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" style="color: var(--accent-green);">PMC recurrence data</a> · <a href="https://www.mdpi.com/" target="_blank" style="color: var(--accent-green);">MDPI historical trials</a> · <a href="https://vaccinogentx.com/oncovax%C2%AE" target="_blank" style="color: var(--accent-green);">Vaccinogen</a>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color: var(--text-primary); font-weight: 500;"><span class="drilldown-chevron">›</span> ACT benefit in Stage II (all-comer)</td>
+              <td>5-yr OS: 1–5%; DFS: ~3–4% with 5-FU-based regimens</td>
+              <td><a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" style="color: var(--accent-green); font-size: 0.75rem;">pmc.ncbi.nlm.nih.gov</a></td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="3" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                  <strong style="color: var(--text-primary);">The weak case for chemo:</strong> Comprehensive review and meta-analysis data show fluoropyrimidine monotherapy gives 5-year OS benefit of just 1–5% (e.g., 81–82% vs 76–80%) and DFS benefit of ~3–4% over surgery alone. Adding oxaliplatin (FOLFOX) in all-comer Stage II yields no significant OS improvement and only 2–3% DFS gain. Even in high-risk Stage II (T4, &lt;12 nodes), MOSAIC showed 7.7% absolute 5-year DFS improvement with FOLFOX vs 5-FU/LV, but no OS benefit at 5 years and only ~3.7% OS benefit at 10 years. This must be weighed against chronic neuropathy and other toxicities — making the case for a non-toxic alternative like OncoVAX compelling.
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color: var(--text-primary); font-weight: 500;"><span class="drilldown-chevron">›</span> FOLFOX in high-risk Stage II (T4)</td>
+              <td>7.7% absolute 5-yr DFS improvement (MOSAIC); no OS at 5yr; ~3.7% OS at 10yr</td>
+              <td><a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" style="color: var(--accent-green); font-size: 0.75rem;">pmc.ncbi.nlm.nih.gov</a></td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="3" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                  <strong style="color: var(--text-primary);">MOSAIC trial detail:</strong> The landmark MOSAIC trial compared FOLFOX to 5-FU/LV in the adjuvant setting. In the high-risk Stage II subgroup (T4, &lt;12 nodes), FOLFOX showed 81.5% vs 73.8% 5-year DFS — a 7.7% absolute improvement. However, this did not translate to OS benefit at 5 years; only at 10-year follow-up was a modest ~3.7% OS benefit observed. Contrast this with OncoVAX's reported ~20% absolute improvement in long-term survival in T3–T4 Stage II patients over 5 years with &gt;10-year durability.
+                  <br><br>Source: <a href="https://vaccinogentx.com/oncovax%C2%AE" target="_blank" style="color: var(--accent-green);">Vaccinogen 8701 data</a>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="color: var(--text-primary); font-weight: 500;">dMMR/MSI-H prevalence in Stage II</td>
+              <td>~15%</td>
+              <td><a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" style="color: var(--accent-green); font-size: 0.75rem;">pmc.ncbi.nlm.nih.gov</a></td>
+            </tr>
+
+            <tr>
+              <td style="color: var(--text-primary); font-weight: 500;">Surveillance protocol</td>
+              <td>CEA + CT every 6–12 months for 3–5 years; colonoscopy at 1yr, 3yr, then every 5yrs</td>
+              <td><a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" style="color: var(--accent-green); font-size: 0.75rem;">pmc.ncbi.nlm.nih.gov</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Competitive Position Grid -->
+    <div class="glass-card" style="padding: 24px;">
+      <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px;">OncoVAX Competitive Position by Segment</h3>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.5;">
+        OncoVAX's strongest positioning is in T3N0 standard-risk patients where no approved adjuvant exists — a genuine "clear field." In high-risk Stage IIA, the marginal benefit of ACT (3–4% DFS) combined with its toxicity makes OncoVAX's reported ~20% absolute improvement dramatically more attractive if confirmed.
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;">
+        <div class="stat-card rag-bg-green">
+          <div style="font-size: 0.95rem; font-weight: 700; color: #4ade80; margin-bottom: 4px;">✅ Clear Field</div>
+          <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">T3N0 Standard-Risk</div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">No approved adjuvant; surgery alone is SoC. OncoVAX would be first and only. <a href="https://pubmed.ncbi.nlm.nih.gov/34936379/" target="_blank" class="source-link">[ASCO]</a></div>
+        </div>
+        <div class="stat-card rag-bg-green">
+          <div style="font-size: 0.95rem; font-weight: 700; color: #4ade80; margin-bottom: 4px;">✅ Strong</div>
+          <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">T3N0 High-Risk</div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">ACT gives only 3–4% DFS benefit with toxicity. OncoVAX's ~20% absolute improvement is dramatically better if confirmed. <a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" class="source-link">[PMC]</a></div>
+        </div>
+        <div class="stat-card rag-bg-amber">
+          <div style="font-size: 0.95rem; font-weight: 700; color: #fbbf24; margin-bottom: 4px;">🟡 Complex</div>
+          <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">T4N0</div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">ACT recommended by guidelines. Trial's surgery-only control arm is problematic. Needs T4 control arm amendment. <a href="https://pubmed.ncbi.nlm.nih.gov/34936379/" target="_blank" class="source-link">[ASCO]</a></div>
+        </div>
+        <div class="stat-card rag-bg-red">
+          <div style="font-size: 0.95rem; font-weight: 700; color: #f87171; margin-bottom: 4px;">🔴 Avoid</div>
+          <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">dMMR / MSI-H</div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">Different biology; excellent prognosis with surgery alone (~90% 5-yr OS). PD-1 inhibitor competition likely. <a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" class="source-link">[PMC]</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!--  SUB-PAGE 4b: MRD / ctDNA ECOSYSTEM                     -->
+  <!-- ======================================================== -->
+  <div id="page-mrd" class="sub-page">
+
+    <div style="margin-bottom: 28px;">
+      <h2 class="section-title">MRD / ctDNA Ecosystem</h2>
+      <p class="section-desc">
+        Circulating tumour DNA (ctDNA) is rapidly reshaping how oncologists manage Stage II colon cancer. These molecular "liquid biopsies" detect minimal residual disease (MRD) after surgery, identifying patients at high risk of recurrence before clinical symptoms appear. The critical question for OncoVAX: does ctDNA narrow or expand its market?
+      </p>
+    </div>
+
+    <!-- ctDNA Evidence Table -->
+    <div class="glass-card" style="padding: 24px; margin-bottom: 24px;">
+      <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px;">ctDNA Clinical Trial Evidence Base</h3>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+        The table below summarises the landmark trials that are defining the ctDNA-guided treatment paradigm. Each has different implications for OncoVAX — some narrow the addressable market, others create powerful new positioning opportunities. Pay particular attention to COBRA, which suggests that standard chemotherapy <em>does not work</em> in ctDNA-positive low-risk Stage IIA patients — potentially making OncoVAX the ideal intervention for this subgroup.
+      </p>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%;">
+          <thead>
+            <tr>
+              <th style="width: 16%;">Trial</th>
+              <th style="width: 22%;">Design</th>
+              <th style="width: 28%;">Key Result</th>
+              <th style="width: 34%;">OncoVAX Implication</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color: var(--text-primary); font-weight: 600;">
+                <span class="drilldown-chevron">›</span> DYNAMIC
+                <div style="font-size: 0.68rem; color: var(--text-muted); font-weight: 400;">Stage II colon</div>
+              </td>
+              <td>Phase II RCT; 455 pts; ctDNA-guided vs standard risk-guided ACT</td>
+              <td>5-year RFS 88% vs 87% — non-inferior; ACT use cut from 28% to 15% in ctDNA-guided arm</td>
+              <td>ctDNA identifies low-risk patients who can safely avoid ACT → narrows OncoVAX's target if ctDNA-negative = truly safe</td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="4" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                  <strong style="color: var(--text-primary);">Full context:</strong> The randomised DYNAMIC trial tested ctDNA-guided vs standard management in Stage II colon cancer. The ctDNA-guided strategy almost halved the number of patients who received chemotherapy after surgery (from 28% to 15%), while the chance of being alive and cancer-free at 3 years was comparable. Five-year outcomes reported in 2025 confirm sustained non-inferiority with markedly reduced ACT exposure. Critically, ctDNA-positive patients who were <em>not</em> treated had very poor RFS — validating ctDNA as both prognostic and actionable.
+                  <br><br>Source: <a href="https://www.nature.com/articles/s41591-025-03579-w" target="_blank" style="color: var(--accent-green);">Nature Medicine 2025</a> · <a href="https://ascopost.com/" target="_blank" style="color: var(--accent-green);">ASCO Post</a>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color: var(--text-primary); font-weight: 600;">
+                <span class="drilldown-chevron">›</span> COBRA
+                <div style="font-size: 0.68rem; color: var(--text-muted); font-weight: 400;">NRG-GI005 · Stage IIA</div>
+              </td>
+              <td>Phase II/III; ctDNA+ Stage IIA randomised to ACT vs surveillance</td>
+              <td style="color: #f87171; font-weight: 500;">ACT did NOT improve ctDNA clearance vs observation (11% vs 43%) — stopped for futility</td>
+              <td style="color: #4ade80; font-weight: 500;">ctDNA+ patients may not respond to traditional ACT → vaccines like OncoVAX may be exactly what's needed</td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="4" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                  <strong style="color: var(--text-primary);">This is OncoVAX's strongest competitive argument.</strong> COBRA asked whether ctDNA-guided chemotherapy improved ctDNA clearance vs surveillance in ctDNA-positive low-risk Stage IIA patients. The answer was a decisive <em>no</em> — six months of ACT did not improve ctDNA clearance compared to observation (11% vs 43% clearance rates), and the trial was stopped early for futility. This is paradigm-shifting: it means that in exactly the population where MRD testing identifies residual disease, standard chemotherapy doesn't work. OncoVAX's immune mechanism is fundamentally different from cytotoxic chemotherapy and may be precisely what's needed to clear MRD in these patients.
+                  <br><br>Source: <a href="https://www.nrgoncology.org/patients/patient-study-webpages/nrg-gi005-the-cobra-trial/" target="_blank" style="color: var(--accent-green);">NRG Oncology</a> · <a href="https://www.onclive.com/" target="_blank" style="color: var(--accent-green);">OncLive</a>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color: var(--text-primary); font-weight: 600;">
+                <span class="drilldown-chevron">›</span> CIRCULATE-US
+                <div style="font-size: 0.68rem; color: var(--text-muted); font-weight: 400;">NRG-GI008 · IIB/IIC–III</div>
+              </td>
+              <td>Phase II/III; ctDNA-guided escalation/de-escalation</td>
+              <td>Ongoing; will likely report 2028–2030</td>
+              <td>Could define new ctDNA-stratified standard before OncoVAX reads out</td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="4" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                  <strong style="color: var(--text-primary);">Timeline risk:</strong> CIRCULATE-US is a large Phase II/III trial using Signatera ctDNA to assign Stage IIB/IIC–III colon patients to more or less intensive chemotherapy. Primary endpoint is 3-year DFS. If results establish ctDNA-guided chemo as a new standard of care before OncoVAX's Phase IIIb reads out in ~2033, it could render a surgery-only control arm outdated and raise questions about OncoVAX's positioning in a ctDNA-stratified world.
+                  <br><br>Source: <a href="https://www.dukehealth.org/clinical-trials/directory/pro00112650" target="_blank" style="color: var(--accent-green);">Duke Health</a> · <a href="https://ocsri.org/" target="_blank" style="color: var(--accent-green);">OCSRI</a>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+              <td style="color: var(--text-primary); font-weight: 600;">
+                <span class="drilldown-chevron">›</span> BESPOKE CRC
+                <div style="font-size: 0.68rem; color: var(--text-muted); font-weight: 400;">Natera / Signatera</div>
+              </td>
+              <td>Observational; Signatera assay guides ACT decisions</td>
+              <td>Commercial; influences real-world ACT in ~16% of Stage II/III CRC patients</td>
+              <td>Commercially active now; shaping how oncologists think about risk stratification</td>
+            </tr>
+            <tr class="expand-row">
+              <td colspan="4" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+                <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                  Natera's BESPOKE CRC study is an observational study using their Signatera tumour-informed personalised ctDNA assay to guide ACT decisions in the adjuvant setting. It's already influencing real-world practice — oncologists are increasingly using Signatera informally or through clinical pathways to refine adjuvant decisions.
+                  <br><br>Source: <a href="https://www.natera.com/oncology/signatera-advanced-cancer-detection/clinicians/" target="_blank" style="color: var(--accent-green);">Natera</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Commercial ctDNA Players -->
+    <div class="glass-card" style="padding: 24px; margin-bottom: 24px;">
+      <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px;">Commercial ctDNA Players</h3>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+        These companies are actively commercialising liquid biopsy technologies that will influence how oncologists stratify and treat Stage II colon cancer patients. Natera's Signatera is the most immediate ecosystem threat, as it is already reshaping risk classification in real-world practice.
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;">
+        <div class="stat-card" style="border-color: rgba(239,68,68,0.25);">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Natera</span>
+            <span style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: var(--accent-red-dim); color: #f87171;">HIGH</span>
+          </div>
+          <div style="font-size: 0.78rem; font-weight: 500; color: var(--accent-blue); margin-bottom: 6px;">Signatera</div>
+          <div style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5;">Tumour-informed personalised ctDNA MRD; guides ACT decisions in adjuvant setting. Reshaping risk classification now.</div>
+          <div style="margin-top: 8px;"><a href="https://www.natera.com/oncology/signatera-advanced-cancer-detection/clinicians/" target="_blank" class="source-link" style="font-size: 0.68rem;">natera.com →</a></div>
+        </div>
+        <div class="stat-card" style="border-color: rgba(245,158,11,0.2);">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Guardant Health</span>
+            <span style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: var(--accent-amber-dim); color: #fbbf24;">MEDIUM</span>
+          </div>
+          <div style="font-size: 0.78rem; font-weight: 500; color: var(--accent-blue); margin-bottom: 6px;">Shield / Guardant360</div>
+          <div style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5;">Less focused on Stage II adjuvant; more surveillance and early detection applications.</div>
+        </div>
+        <div class="stat-card" style="border-color: rgba(245,158,11,0.2);">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Foundation Medicine</span>
+            <span style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: var(--accent-amber-dim); color: #fbbf24;">MEDIUM</span>
+          </div>
+          <div style="font-size: 0.78rem; font-weight: 500; color: var(--accent-blue); margin-bottom: 6px;">FoundationOne CDx</div>
+          <div style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5;">Pan-cancer profiling; less MRD-specific. Strong in tissue-based genomic analysis.</div>
+        </div>
+        <div class="stat-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">PGDx</span>
+            <span style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.06); color: var(--text-muted);">LOW-MED</span>
+          </div>
+          <div style="font-size: 0.78rem; font-weight: 500; color: var(--accent-blue); margin-bottom: 6px;">elio plasma complete</div>
+          <div style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5;">Tumour-agnostic liquid biopsy. Less established in adjuvant CRC specifically.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Threat vs Opportunity Panel -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+      <div class="glass-card" style="padding: 24px; border-left: 3px solid #ef4444;">
+        <h3 style="font-size: 0.9rem; font-weight: 600; color: #f87171; margin-bottom: 14px;">⚠️ Threats from ctDNA</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 3px;">Patient selection narrowing</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">ctDNA-negative patients confirmed safe to observe → shrinks "who needs OncoVAX"</div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 3px;">Trial positioning risk</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">A trial without ctDNA data will look outdated at 2033 readout. FDA 2024 guidance expects ctDNA integration in curative-intent trials. <a href="https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/FDA/2023-638ctdnaearly-stagesolidtumordrugdevelopmentfinalnov2024508ed0.pdf" target="_blank" class="source-link">[FDA 2024]</a></div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 3px;">Competitor ecosystem</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">If Signatera becomes standard, physicians may say "use Signatera to decide, then use ACT" → bypasses OncoVAX entirely</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card" style="padding: 24px; border-left: 3px solid #22c55e;">
+        <h3 style="font-size: 0.9rem; font-weight: 600; color: #4ade80; margin-bottom: 14px;">✅ Opportunities from ctDNA</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 3px;">ctDNA+ patients need alternatives</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">COBRA proved ACT doesn't work in ctDNA+ Stage IIA. These patients are confirmed high-risk and clearly need something new — vaccine is a perfect fit.</div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 3px;">Powerful commercial story</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">If ctDNA added to trial: "OncoVAX clears MRD in ctDNA+ patients" = transformative positioning narrative</div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 3px;">Accelerated approval pathway</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">Adding ctDNA exploratory endpoints opens potential AA pathway for faster initial approval. <a href="https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/FDA/2023-638ctdnaearly-stagesolidtumordrugdevelopmentfinalnov2024508ed0.pdf" target="_blank" class="source-link">[FDA 2024]</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COBRA Callout -->
+    <div class="callout" style="margin-bottom: 24px;">
+      <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">💡 Key Strategic Insight</div>
+      <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.65;">
+        COBRA showed ACT doesn't work in ctDNA+ Stage IIA. OncoVAX's immune mechanism is fundamentally different — it uses irradiated autologous tumour cells + BCG to elicit broad, patient-specific T-cell responses against the full antigenic spectrum of the patient's tumour
+        <a href="https://vaccinogentx.com/oncovax%C2%AE" target="_blank" class="source-link">[Vaccinogen]</a>.
+        This is the strongest argument for adding ctDNA to NCT02448173 — and the strongest future commercial positioning story. The recommended action is to embed a prospective ctDNA sub-study consistent with FDA's 2024 guidance
+        <a href="https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/FDA/2023-638ctdnaearly-stagesolidtumordrugdevelopmentfinalnov2024508ed0.pdf" target="_blank" class="source-link">[FDA]</a>.
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!--  SUB-PAGE 4c: VACCINE COMPETITORS                        -->
+  <!-- ======================================================== -->
+  <div id="page-competitors" class="sub-page">
+
+    <div style="margin-bottom: 24px;">
+      <h2 class="section-title">Vaccine Competitors</h2>
+      <p class="section-desc">
+        The cancer vaccine landscape for colorectal cancer is evolving rapidly. While earlier CRC vaccines (tecemotide, PANVAC) failed to improve outcomes, a new generation of mRNA and neoantigen platforms backed by major pharma are entering the same adjuvant space. OncoVAX remains the <strong>only</strong> vaccine with positive Phase III RFS data in Stage II colon cancer — but this advantage is time-limited.
+      </p>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div style="display: flex; gap: 6px; margin-bottom: 20px;">
+      <button class="filter-btn active" onclick="filterCompetitors('all', this)">All</button>
+      <button class="filter-btn" onclick="filterCompetitors('high', this)">🔴 High Threat</button>
+      <button class="filter-btn" onclick="filterCompetitors('medium', this)">🟡 Medium</button>
+      <button class="filter-btn" onclick="filterCompetitors('low', this)">🟢 Low</button>
+    </div>
+
+    <!-- Competitor Cards Grid -->
+    <div id="competitor-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px;">
+
+      <!-- BNT122 -->
+      <div class="competitor-card" data-threat="high">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: var(--accent-red-dim); color: #f87171; font-weight: 600;">VERY HIGH THREAT</span>
+          <span style="font-size: 0.65rem; color: var(--text-muted);">Phase II</span>
+        </div>
+        <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">BNT122</div>
+        <div style="font-size: 0.75rem; color: var(--accent-blue); margin-bottom: 8px;">autogene cevumeran — BioNTech + Genentech</div>
+        <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.12); color: #c084fc;">mRNA NEOANTIGEN</span>
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(59,130,246,0.12); color: #60a5fa;">PERSONALISED</span>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+          Personalised mRNA vaccine encoding patient-specific neoantigens in LNP. Targets ctDNA-positive, resected Stage II (high-risk)/III colon and rectal cancer — post-ACT. Randomised vs watchful waiting.
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px;">
+          <strong style="color: var(--text-secondary);">Why #1 threat:</strong> Directly targets ctDNA-positive post-resection CRC; modern mRNA platform; backed by BioNTech + Roche/Genentech with Phase III capability. Est. completion 2026.
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px;">
+          <strong style="color: var(--text-secondary);">vs OncoVAX:</strong> OncoVAX is whole-tumour (all antigens vs selected neoantigens); has 30yr efficacy data; BNT122 targets MRD+ subgroup post-ACT (different from pre-ACT OncoVAX).
+        </div>
+        <div style="padding-top: 8px; border-top: 1px solid var(--border);">
+          <a href="https://clinicaltrials.biontech.com/trials/BNT122-01" target="_blank" style="color: var(--accent-green); font-size: 0.72rem;">NCT04486378 →</a>
+        </div>
+      </div>
+
+      <!-- GRANITE -->
+      <div class="competitor-card" data-threat="medium">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: var(--accent-amber-dim); color: #fbbf24; font-weight: 600;">MEDIUM-HIGH</span>
+          <span style="font-size: 0.65rem; color: var(--text-muted);">Phase 2/3</span>
+        </div>
+        <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">GRANITE</div>
+        <div style="font-size: 0.75rem; color: var(--accent-blue); margin-bottom: 8px;">GRT-C901/R902 — Gritstone bio</div>
+        <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.12); color: #c084fc;">ChAd + mRNA</span>
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(245,158,11,0.12); color: #fbbf24;">+ CHECKPOINT</span>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+          ChAd prime + self-amplifying mRNA boost; personalised neoantigens + ipilimumab + atezolizumab + 5-FU/bevacizumab maintenance. In 1L metastatic MSS CRC with screening into Stage II/III.
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px;">
+          <strong style="color: var(--text-secondary);">Key signal:</strong> Early PFS benefit trend especially in low ctDNA-burden group — suggests best activity in minimal disease. Could pivot to MRD+ adjuvant CRC.
+        </div>
+        <div style="padding-top: 8px; border-top: 1px solid var(--border);">
+          <a href="https://www.ovid.com/journals/jclon/pdf/10.1200/jco.2025.43.4_suppl.lba13~a-randomized-phase-2-study-of-an-individualized" target="_blank" style="color: var(--accent-green); font-size: 0.72rem;">NCT05141721 →</a>
+        </div>
+      </div>
+
+      <!-- NOUS-209 -->
+      <div class="competitor-card" data-threat="medium">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: var(--accent-amber-dim); color: #fbbf24; font-weight: 600;">MEDIUM (NICHE)</span>
+          <span style="font-size: 0.65rem; color: var(--text-muted);">Phase II</span>
+        </div>
+        <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">NOUS-209</div>
+        <div style="font-size: 0.75rem; color: var(--accent-blue); margin-bottom: 8px;">Nouscom</div>
+        <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.12); color: #c084fc;">VIRAL VECTOR</span>
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(59,130,246,0.12); color: #60a5fa;">OFF-THE-SHELF</span>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+          Off-the-shelf heterologous viral vectors encoding 209 shared frameshift peptides in MSI-H/dMMR tumours. Targets metastatic MSI-H CRC and cancer interception in Lynch carriers.
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px;">
+          <strong style="color: var(--text-secondary);">Overlap risk:</strong> Largely different from OncoVAX's MSS T3-T4 focus. Lynch syndrome prevention programme could capture some early-stage MSI-H patients.
+        </div>
+        <div style="padding-top: 8px; border-top: 1px solid var(--border);">
+          <a href="https://nouscom.com/2024/11/19/nouscom-completes-patient-enrollment-of-randomized-phase-2-study-evaluating-nous-209-an-off-the-shelf-neoantigen-immunotherapy-in-dmmr-msi-metastatic-colorectal-cancer-2/" target="_blank" style="color: var(--accent-green); font-size: 0.72rem;">NCT04041310 →</a>
+        </div>
+      </div>
+
+      <!-- ATOMIC -->
+      <div class="competitor-card" data-threat="medium">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: var(--accent-amber-dim); color: #fbbf24; font-weight: 600;">MEDIUM</span>
+          <span style="font-size: 0.65rem; color: var(--text-muted);">Phase III</span>
+        </div>
+        <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">Atezolizumab + FOLFOX</div>
+        <div style="font-size: 0.75rem; color: var(--accent-blue); margin-bottom: 8px;">ATOMIC (A021502) — NCI Alliance</div>
+        <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(239,68,68,0.12); color: #f87171;">PD-L1 CHECKPOINT</span>
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(59,130,246,0.12); color: #60a5fa;">+ CHEMO</span>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+          PD-L1 monoclonal antibody added to FOLFOX adjuvant in Stage III dMMR colon cancer. Early communications: cut recurrence/death risk by ~50%, described as "new standard of care" in this setting.
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px;">
+          <strong style="color: var(--text-secondary);">Overlap:</strong> Primarily Stage III dMMR — less direct overlap with OncoVAX's Stage II MSS focus. But IO in Stage II dMMR exploration could increase competition in that subgroup.
+        </div>
+        <div style="padding-top: 8px; border-top: 1px solid var(--border);">
+          <a href="https://www.dana-farber.org/newsroom/news-releases/2025/adding-immune-checkpoint-inhibitor-to-standard-chemotherapy-regimen-improves-outcomes-in-stage-3-colon-cancer-study-finds" target="_blank" style="color: var(--accent-green); font-size: 0.72rem;">NCT02912559 →</a>
+        </div>
+      </div>
+
+      <!-- COLONYVAQ -->
+      <div class="competitor-card" data-threat="low">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: rgba(34,197,94,0.12); color: #4ade80; font-weight: 600;">LOW</span>
+          <span style="font-size: 0.65rem; color: var(--text-muted);">Phase I</span>
+        </div>
+        <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">COLONYVAQ-CRC</div>
+        <div style="font-size: 0.75rem; color: var(--accent-blue); margin-bottom: 8px;">Unlisted sponsor</div>
+        <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.12); color: #c084fc;">AI-GUIDED PEPTIDE</span>
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(245,158,11,0.12); color: #fbbf24;">+ NIVO + CHEMO</span>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+          Quantum-classical AI-guided personalised peptide neoantigen vaccine + mFOLFOX6/CAPOX + nivolumab. Completely resected Stage III MSS/pMMR CRC.
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Phase I, not directly Stage II — indicates growing field but no near-term competitive threat.</div>
+        <div style="padding-top: 8px; border-top: 1px solid var(--border); margin-top: 8px;">
+          <a href="https://clinicaltrials.gov/study/NCT07328087" target="_blank" style="color: var(--accent-green); font-size: 0.72rem;">NCT07328087 →</a>
+        </div>
+      </div>
+
+      <!-- Other autologous -->
+      <div class="competitor-card" data-threat="low">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: rgba(34,197,94,0.12); color: #4ade80; font-weight: 600;">LOW</span>
+          <span style="font-size: 0.65rem; color: var(--text-muted);">Pre/Early Clinical</span>
+        </div>
+        <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">BVX-0922 / NANT</div>
+        <div style="font-size: 0.75rem; color: var(--accent-blue); margin-bottom: 8px;">BioVaxys · ImmunityBio</div>
+        <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.12); color: #c084fc;">TUMOUR-CELL</span>
+          <span style="font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; background: rgba(59,130,246,0.12); color: #60a5fa;">AUTOLOGOUS</span>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+          Haptenised autologous tumour cells (BioVaxys); multi-antigen cell-based vaccine with NK/T-cell augmentation (ImmunityBio). Late-stage CRC and other tumours.
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Low near-term threat; validates broader interest in autologous tumour-cell vaccines.</div>
+        <div style="padding-top: 8px; border-top: 1px solid var(--border); margin-top: 8px;">
+          <a href="https://www.biovaxys.com/newsroom/biovaxys-expands-cancer-vaccine-platform" target="_blank" style="color: var(--accent-green); font-size: 0.72rem;">biovaxys.com →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Failed Precedents -->
+    <div class="glass-card" style="padding: 24px;">
+      <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px;">Failed Precedents — Context for OncoVAX Positioning</h3>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+        These failures explain why the oncology community is sceptical of CRC vaccines in general — and why OncoVAX's positive Phase III data is so significant. Most earlier CRC vaccines failed to improve recurrence-free survival, leaving OncoVAX as a notable exception with robust, long-term RFS benefit.
+      </p>
+      <table style="width: 100%;">
+        <thead>
+          <tr><th>Product</th><th>Company</th><th>Setting</th><th>Outcome</th><th>OncoVAX Implication</th></tr>
+        </thead>
+        <tbody>
+          <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+            <td style="color: var(--text-primary); font-weight: 600;"><span class="drilldown-chevron">›</span> Tecemotide (L-BLP25)</td>
+            <td>EMD Serono</td>
+            <td>Resected CRC liver metastases (Stage IV)</td>
+            <td style="color: #f87171;">Phase II (LICC): NO RFS or OS benefit vs placebo</td>
+            <td>OncoVAX is the ONLY vaccine with positive RFS data in adjuvant CRC Stage II</td>
+          </tr>
+          <tr class="expand-row">
+            <td colspan="5" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+              <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                The LICC trial was a Phase II, randomised, double-blind study of MUC1 lipopeptide vaccine vs placebo in patients with resected colorectal liver metastases. It showed no improvement in RFS or 3-year OS — the trial was negative. This MUC1-targeted approach lacked the broad antigenic coverage of OncoVAX's whole-tumour cell approach.
+                <br><br>Source: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7458621/" target="_blank" style="color: var(--accent-green);">PMC / Oncotarget 2020</a>
+              </div>
+            </td>
+          </tr>
+          <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+            <td style="color: var(--text-primary); font-weight: 600;"><span class="drilldown-chevron">›</span> PANVAC (CEA/MUC1 poxviral)</td>
+            <td>NCI</td>
+            <td>Resected liver/lung mets from CRC</td>
+            <td style="color: #f87171;">Phase II randomised: immunogenic but NO significant recurrence reduction</td>
+            <td>Further confirms OncoVAX's unique efficacy in Stage II</td>
+          </tr>
+          <tr class="expand-row">
+            <td colspan="5" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+              <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                DCs loaded with PANVAC (poxvectors encoding CEA and MUC1) were compared with PANVAC alone in patients with resected CRC metastases. Both arms showed immunogenicity but no significant difference in RFS or OS. This proof-of-concept for DC/viral vaccines in the MRD setting lacked clear efficacy — again contrasting with OncoVAX's positive Phase III results.
+                <br><br>Source: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3812363/" target="_blank" style="color: var(--accent-green);">PMC / JCO 2013</a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!--  SUB-PAGE 4d: FUTURE THREATS                             -->
+  <!-- ======================================================== -->
+  <div id="page-horizon" class="sub-page">
+
+    <div style="margin-bottom: 24px;">
+      <h2 class="section-title">Future Threats — 5 to 10 Year Horizon</h2>
+      <p class="section-desc">
+        OncoVAX's Phase IIIb trial (NCT02448173) is expected to read out around 2033. This section maps the competitive landscape that will exist at that time — identifying technologies, trials and market shifts that could either validate or undermine OncoVAX's commercial potential. The single most important dimension to monitor is the ctDNA-guided treatment ecosystem.
+      </p>
+    </div>
+
+    <!-- Bubble Matrix -->
+    <div class="glass-card" style="padding: 24px; margin-bottom: 24px;">
+      <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 4px;">Horizon Scanning Matrix</h3>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 16px;">Bubble size represents probability of materialising. X-axis: time to competitive impact. Y-axis: impact level.</p>
+      <div class="bubble-chart-container">
+        <!-- Axis labels -->
+        <div style="position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 0.65rem; color: var(--text-muted);">Time to Competitive Impact →</div>
+        <div style="position: absolute; left: 6px; top: 50%; transform: translateY(-50%) rotate(-90deg); font-size: 0.65rem; color: var(--text-muted);">Impact Level →</div>
+        <!-- Grid lines -->
+        <div style="position: absolute; left: 33.3%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.04);"></div>
+        <div style="position: absolute; left: 66.6%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.04);"></div>
+        <div style="position: absolute; top: 33.3%; left: 0; right: 0; height: 1px; background: rgba(255,255,255,0.04);"></div>
+        <div style="position: absolute; top: 66.6%; left: 0; right: 0; height: 1px; background: rgba(255,255,255,0.04);"></div>
+        <!-- Time labels -->
+        <div style="position: absolute; bottom: 20px; left: 16.6%; transform: translateX(-50%); font-size: 0.62rem; color: var(--text-muted);">1–3 years</div>
+        <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 0.62rem; color: var(--text-muted);">3–5 years</div>
+        <div style="position: absolute; bottom: 20px; left: 83.3%; transform: translateX(-50%); font-size: 0.62rem; color: var(--text-muted);">5–10 years</div>
+
+        <!-- Bubbles -->
+        <!-- BNT122: 1-2yr, Very High, High prob -->
+        <div class="horizon-bubble" style="left: 8%; top: 8%; width: 100px; height: 100px; background: rgba(239,68,68,0.2); border: 2px solid rgba(239,68,68,0.4); color: #fca5a5;">BNT122<br>Ph II data<br>2026</div>
+
+        <!-- ctDNA universal SoC: 3-7yr, Very High, High prob -->
+        <div class="horizon-bubble" style="left: 38%; top: 6%; width: 110px; height: 110px; background: rgba(239,68,68,0.18); border: 2px solid rgba(239,68,68,0.35); color: #fca5a5;">ctDNA-guided<br>SoC<br>universal</div>
+
+        <!-- CIRCULATE-US: 3-5yr, High, Med-High -->
+        <div class="horizon-bubble" style="left: 34%; top: 22%; width: 85px; height: 85px; background: rgba(245,158,11,0.18); border: 2px solid rgba(245,158,11,0.35); color: #fde68a;">CIRCULATE<br>-US</div>
+
+        <!-- mRNA platforms: 3-5yr, High, Medium -->
+        <div class="horizon-bubble" style="left: 52%; top: 20%; width: 78px; height: 78px; background: rgba(245,158,11,0.15); border: 2px solid rgba(245,158,11,0.3); color: #fde68a;">mRNA<br>vaccines</div>
+
+        <!-- Neoantigen cost curves: 5-10yr, High, Medium -->
+        <div class="horizon-bubble" style="left: 72%; top: 25%; width: 72px; height: 72px; background: rgba(245,158,11,0.12); border: 2px solid rgba(245,158,11,0.25); color: #fde68a;">Neoantigen<br>commodit.</div>
+
+        <!-- AI genomic signatures: 5-10yr, Medium, Medium -->
+        <div class="horizon-bubble" style="left: 80%; top: 48%; width: 65px; height: 65px; background: rgba(59,130,246,0.12); border: 2px solid rgba(59,130,246,0.25); color: #93c5fd;">AI/genomic<br>risk</div>
+
+        <!-- TIL therapy: 5-10yr, Medium, Low-Med -->
+        <div class="horizon-bubble" style="left: 70%; top: 52%; width: 58px; height: 58px; background: rgba(34,197,94,0.12); border: 2px solid rgba(34,197,94,0.25); color: #86efac;">TIL<br>therapy</div>
+      </div>
+    </div>
+
+    <!-- Threat Detail Cards -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+
+      <div class="glass-card" style="padding: 20px; border-top: 3px solid #ef4444;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <h4 style="font-size: 0.88rem; font-weight: 600;">mRNA Cancer Vaccines</h4>
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: var(--accent-amber-dim); color: #fbbf24;">3–5 YEARS</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px;">
+          Key players: Moderna (mRNA-4157/V940 with MSD) and BioNTech (BNT122). Moderna's mRNA-4157/V940 Phase III in melanoma (KEYNOTE-942) showed significant improvement in combination with pembrolizumab — PDUFA filing expected 2025–2026. If approved in melanoma, CRC extension trials will follow rapidly (Phase II CRC trials likely 2026–2028).
+        </p>
+        <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
+          Manufacturing cost curve for personalised mRNA is falling rapidly — potential to undercut OncoVAX on scalability argument. Moderna's mRNA-5671/V941 (KRAS mutations) trial in CRC was terminated for business reasons in 2022, despite proof-of-concept immunogenicity.
+          <a href="https://clinicaltrials.gov/" target="_blank" class="source-link">[ClinicalTrials.gov]</a>
+          <a href="https://www.sciencedirect.com/" target="_blank" class="source-link">[ScienceDirect]</a>
+        </p>
+      </div>
+
+      <div class="glass-card" style="padding: 20px; border-top: 3px solid #f59e0b;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <h4 style="font-size: 0.88rem; font-weight: 600;">Neoantigen Personalised Vaccines</h4>
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: var(--accent-amber-dim); color: #fbbf24;">5–10 YEARS</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px;">
+          Next-gen NeoVax-type platforms benefit from genomic sequencing costs now &lt;$1,000 — democratising personalised neoantigen identification. Key question: will any show efficacy in Stage II colon (low mutational burden, MSS)?
+        </p>
+        <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
+          <strong style="color: var(--text-secondary);">OncoVAX advantage:</strong> Whole-tumour approach doesn't depend on neoantigen identification — more applicable to MSS tumours with low mutational burden. This is a genuine differentiation against peptide-based competitors.
+        </p>
+      </div>
+
+      <div class="glass-card" style="padding: 20px; border-top: 3px solid #3b82f6;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <h4 style="font-size: 0.88rem; font-weight: 600;">T-Cell Therapies (TIL/TCR-T)</h4>
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: var(--accent-blue-dim); color: #60a5fa;">5–10 YEARS</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px;">
+          Iovance lifileucel (TIL therapy) approved in melanoma 2024 — opens path for solid tumour TIL. Manufacturing complexity limits near-term CRC threat, but if TIL proves feasible in CRC adjuvant, it competes directly with OncoVAX's personalised autologous model.
+        </p>
+        <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
+          Probability: Low-Medium. CRC has different immune biology than melanoma, and TIL manufacturing in early-stage settings faces significant feasibility hurdles.
+        </p>
+      </div>
+
+      <div class="glass-card" style="padding: 20px; border-top: 3px solid #ef4444;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <h4 style="font-size: 0.88rem; font-weight: 600;">ctDNA-Guided Treatment Ecosystem</h4>
+          <span style="font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: var(--accent-red-dim); color: #f87171;">3–7 YRS · VERY HIGH</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px;">
+          <strong>This is the single most important competitive dimension to monitor.</strong> If Signatera + CIRCULATE-US creates a "test then treat" standard (ctDNA+ → FOLFOX; ctDNA− → observe), OncoVAX's broad Stage II positioning becomes niche.
+        </p>
+        <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
+          <strong style="color: #4ade80;">Opportunity:</strong> If COBRA + other trials confirm "ACT doesn't work in ctDNA+ MRD patients", OncoVAX becomes THE answer for ctDNA-positive patients. This is the most asymmetric bet in the competitive landscape.
+          <a href="https://www.nature.com/articles/s41591-025-03579-w" target="_blank" class="source-link">[Nature]</a>
+          <a href="https://www.nrgoncology.org/patients/patient-study-webpages/nrg-gi005-the-cobra-trial/" target="_blank" class="source-link">[NRG]</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Market Opportunity Stats -->
+    <div class="glass-card" style="padding: 24px; margin-bottom: 24px;">
+      <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px;">Market Opportunity — What's at Stake</h3>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.5;">
+        These figures frame the commercial stakes of the competitive dynamics above. The revenue estimates below are scenario assumptions, not forecasts — actual realisation depends on Phase IIIb results, competitive landscape, ctDNA integration, and payer acceptance.
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;">
+        <div class="stat-card">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px;">US Colon Cancer Cases (2025)</div>
+          <div style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">~107,320</div>
+          <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;"><a href="https://www.ajmc.com/" target="_blank" style="color: var(--accent-green);">ajmc.com</a></div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px;">Stage II Incidence (~28%)</div>
+          <div style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">~30,050</div>
+          <div style="font-size: 0.68rem; color: var(--accent-amber); margin-top: 2px;">⚠️ Modelling assumption</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px;">Advanced Stage II (T3-T4, ~60%)</div>
+          <div style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">~14,000–18,000</div>
+          <div style="font-size: 0.68rem; color: var(--accent-amber); margin-top: 2px;">⚠️ Modelling assumption</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px;">Modelled Price Point</div>
+          <div style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">$50k–$100k</div>
+          <div style="font-size: 0.68rem; color: var(--accent-amber); margin-top: 2px;">⚠️ Assumption — <a href="https://vaccinogentx.com/oncovax%C2%AE" target="_blank" style="color: var(--accent-green);">cost-eff. data</a></div>
+        </div>
+      </div>
+
+      <!-- Revenue scenarios -->
+      <div style="overflow-x: auto;">
+        <table style="width: 100%;">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Penetration</th>
+              <th>Patients/yr</th>
+              <th>US Revenue (at $75k)</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight: 600; color: var(--text-primary);">A — Conservative</td>
+              <td>20%</td>
+              <td>~2,800</td>
+              <td style="font-weight: 600; color: #4ade80;">~$210M/yr</td>
+              <td style="font-size: 0.72rem;">⚠️ All scenario values are assumptions, not forecasts</td>
+            </tr>
+            <tr>
+              <td style="font-weight: 600; color: var(--text-primary);">B — Moderate</td>
+              <td>50%</td>
+              <td>~7,000</td>
+              <td style="font-weight: 600; color: #4ade80;">~$525M/yr</td>
+              <td style="font-size: 0.72rem;">⚠️ No source found for exact adoption rates</td>
+            </tr>
+            <tr>
+              <td style="font-weight: 600; color: var(--text-primary);">C — Broad</td>
+              <td>70%</td>
+              <td>~9,800</td>
+              <td style="font-weight: 600; color: #4ade80;">~$735M/yr</td>
+              <td style="font-size: 0.72rem;">⚠️ Global opportunity not included</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top: 14px; font-size: 0.72rem; color: var(--text-muted); line-height: 1.5;">
+        <strong>Cost-effectiveness basis:</strong> Historical economic analyses show OncoVAX cost-effectiveness at &lt;$10,000 per life-year gained in Stage II colon cancer 
+        <a href="https://pure.johnshopkins.edu" target="_blank" style="color: var(--accent-green);">pure.johnshopkins.edu</a>. 
+        Price modelled at drug-cost benchmarks for adjuvant therapy 
+        <a href="https://vaccinogentx.com/oncovax%C2%AE" target="_blank" style="color: var(--accent-green);">Vaccinogen</a>.
+      </div>
+    </div>
+
+    <!-- Strategic Risk Summary -->
+    <div class="glass-card" style="padding: 24px;">
+      <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px;">Strategic Threat Assessment Summary</h3>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+        This matrix distils the competitive analysis into four risk dimensions. Clinical competition and technological disruption are rated High — driven primarily by BNT122 in the MRD+ CRC space and the rapidly maturing ctDNA-guided treatment ecosystem. Scientific and regulatory risks are Moderate, reflecting OncoVAX's strong historical data and SPA alignment.
+      </p>
+      <table style="width: 100%;">
+        <thead>
+          <tr>
+            <th>Risk Dimension</th>
+            <th>OncoVAX Position</th>
+            <th>Threat Level</th>
+            <th>Key Drivers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+            <td style="color: var(--text-primary); font-weight: 600;"><span class="drilldown-chevron">›</span> Scientific</td>
+            <td>Strong historical efficacy &amp; long-term follow-up in Stage II; negative Stage III; pre-MMR/ctDNA era</td>
+            <td><span style="color: #fbbf24; font-weight: 600;">MEDIUM</span></td>
+            <td>Need for modern confirmation; heterogeneity of earlier data; process sensitivity</td>
+          </tr>
+          <tr class="expand-row">
+            <td colspan="4" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+              <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                OncoVAX has unique, long-term Phase III evidence with large relative risk reductions (RR ~0.40 in patients receiving all four inoculations) and sustained benefit at 15 years <a href="https://www.sec.gov/" target="_blank" style="color: var(--accent-green);">[SEC filings]</a>. Mechanistically, whole-tumour cell vaccines capture full antigenic heterogeneity — advantageous vs single-antigen vaccines <a href="https://patents.google.com/" target="_blank" style="color: var(--accent-green);">[Patents]</a>. However, historical trials (ECOG 5283 and early 8102) showed inconsistent efficacy until manufacturing was centralised and a 4-dose regimen implemented, highlighting sensitivity to process variables. Stage III patients did not derive statistically significant benefit. Trials predated routine MMR testing and ctDNA assessment.
+              </div>
+            </td>
+          </tr>
+          <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+            <td style="color: var(--text-primary); font-weight: 600;"><span class="drilldown-chevron">›</span> Clinical Competition</td>
+            <td>Unique among tumour-cell vaccines, but faces intense competition</td>
+            <td><span style="color: #ef4444; font-weight: 600;">HIGH</span></td>
+            <td>BNT122 in MRD+ Stage II/III CRC; ctDNA-guided ACT de-/escalation; emerging personalised vaccines</td>
+          </tr>
+          <tr class="expand-row">
+            <td colspan="4" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+              <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                Autogene cevumeran (BNT122) is the most immediate direct competitor — in precisely the MRD-positive post-resection Stage II/III CRC population. Positive BNT122-01 results would set a new efficacy benchmark and could capture early-mover advantage <a href="https://clinicaltrials.biontech.com/trials/BNT122-01" target="_blank" style="color: var(--accent-green);">[BioNTech]</a>. GRANITE and COLONYVAQ-CRC expand personalised vaccines into MSS CRC. Older CRC vaccine failures (tecemotide, PANVAC) create scepticism that raises the bar for new vaccines including OncoVAX.
+              </div>
+            </td>
+          </tr>
+          <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+            <td style="color: var(--text-primary); font-weight: 600;"><span class="drilldown-chevron">›</span> Technological Disruption</td>
+            <td>Whole-cell, process-intensive; strong IP but narrow</td>
+            <td><span style="color: #ef4444; font-weight: 600;">HIGH</span></td>
+            <td>ctDNA MRD adoption; modular mRNA/neoantigen and AI-designed vaccines; potential TIL expansion</td>
+          </tr>
+          <tr class="expand-row">
+            <td colspan="4" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+              <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                mRNA and AI-guided neoantigen vaccines offer rapid reprogramming, scalable centralised manufacturing, and easy integration with checkpoint inhibitors <a href="https://investors.biontech.de/" target="_blank" style="color: var(--accent-green);">[BioNTech IR]</a>. OncoVAX's whole-cell platform is immunologically robust but logistically heavy (tumour transport, sterile dissociation, viability testing, xenograft expansion for small tumours) <a href="https://patents.google.com/" target="_blank" style="color: var(--accent-green);">[Patents]</a>. Payers and clinicians may favour simpler, more modular platforms. Vaccinogen's IP (US 11,351,235 B2) protects the specific OncoVAX process but offers little defence against orthogonal technologies.
+              </div>
+            </td>
+          </tr>
+          <tr class="drilldown-toggle" onclick="toggleDrilldown(this)">
+            <td style="color: var(--text-primary); font-weight: 600;"><span class="drilldown-chevron">›</span> Regulatory</td>
+            <td>SPA &amp; Fast Track; NCI legacy</td>
+            <td><span style="color: #fbbf24; font-weight: 600;">MEDIUM</span></td>
+            <td>Evolving SoC; need to integrate ctDNA; stringent cGMP/potency for autologous biologics</td>
+          </tr>
+          <tr class="expand-row">
+            <td colspan="4" style="background: rgba(17,24,39,0.6); padding: 14px 20px;">
+              <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                FDA Fast Track and SPA provide alignment on endpoints (DFS), design, and analysis — and open potential for rolling submission and priority review <a href="https://sitc.sitcancer.org/UserFiles/file/2015ImmunotherapyGuideSecondEdition.pdf" target="_blank" style="color: var(--accent-green);">[SITC]</a>. However, refined surgical techniques, selective Stage II ACT, and emerging MRD-guided strategies may reduce absolute incremental benefit vs contemporary controls. If MRD-guided chemo and/or mRNA vaccines gain approval first, regulatory agencies may expect OncoVAX studies to use ctDNA-guided comparators <a href="https://www.nrgoncology.org/" target="_blank" style="color: var(--accent-green);">[NRG]</a>.
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== UNVERIFIED FIGURES SECTION ===== -->
+  <div class="glass-card" style="padding: 24px; margin-top: 32px; border-left: 3px solid #f59e0b;">
+    <h3 style="font-size: 0.95rem; font-weight: 600; color: #fbbf24; margin-bottom: 10px;">⚠️ Figures Requiring Independent Verification</h3>
+    <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.5;">
+      The following figures are used in this report but could not be traced to a single definitive published source. They are marked as assumptions or calculations derived from published per-unit data. Readers should verify these independently before using in decision-making.
+    </p>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%;">
+        <thead>
+          <tr><th>Figure</th><th>Where Used</th><th>Issue</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color: var(--text-primary);">Stage II = ~28% of colon cancers</td>
+            <td>Market sizing</td>
+            <td style="color: #fbbf24; font-size: 0.75rem;">No single definitive SEER figure found. Source report describes as "approximation; assumption, no source found."</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">~60% of Stage II are T3-T4 ("advanced")</td>
+            <td>Market sizing</td>
+            <td style="color: #fbbf24; font-size: 0.75rem;">Source report marks as "assumption, no source found"</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">~14,000 eligible patients/year (US)</td>
+            <td>Market sizing</td>
+            <td style="color: #fbbf24; font-size: 0.75rem;">Derived from above assumptions + 80% feasibility filter — all modelling</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">FOLFOX total course cost ~$8,640</td>
+            <td>Cost comparison</td>
+            <td style="color: #fbbf24; font-size: 0.75rem;">Calculated from published per-cycle data ($435 drug + $285 admin × 12); no independent total source</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">OncoVAX price $50k–$100k per course</td>
+            <td>Cost comparison, revenue scenarios</td>
+            <td style="color: #fbbf24; font-size: 0.75rem;">Modelled assumption based on cost-effectiveness at &lt;$10k/LYG and drug benchmarks. No pricing announced.</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">Revenue scenarios ($210M–$735M/yr)</td>
+            <td>Market opportunity</td>
+            <td style="color: #fbbf24; font-size: 0.75rem;">All scenario values are illustrative assumptions, not forecasts. No source for adoption rates.</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">OncoVAX ~20% absolute improvement in long-term survival</td>
+            <td>Efficacy positioning throughout</td>
+            <td style="color: #fbbf24; font-size: 0.75rem;">Vaccinogen's own summary of 8701 trial. Original trial publications report RR ~0.40 and HR ~0.62 — the "20% absolute" phrasing is from company materials at <a href="https://vaccinogentx.com/oncovax%C2%AE" target="_blank" style="color: var(--accent-green);">vaccinogentx.com</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Powered by LeafAI</span>
+      <span style="font-size: 0.68rem; color: var(--text-muted);">— AI-Driven Regulatory Intelligence</span>
+    </div>
+    <div style="font-size: 0.68rem; color: var(--text-muted);">
+      This report was generated using AI and should be reviewed by qualified professionals before use in decision-making.
+    </div>
+  </div>
+
+</main>
+
+<script>
+// Sub-page navigation
+function showSubPage(pageId, btn) {
+  document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const page = document.getElementById('page-' + pageId);
+  if (page) {
+    page.classList.add('active');
+    page.classList.remove('fade-in');
+    void page.offsetWidth;
+    page.classList.add('fade-in');
+  }
+  btn.classList.add('active');
+}
+
+// Drilldown toggles
+function toggleDrilldown(row) {
+  const expandRow = row.nextElementSibling;
+  if (expandRow && expandRow.classList.contains('expand-row')) {
+    expandRow.classList.toggle('open');
+    const chevron = row.querySelector('.drilldown-chevron');
+    if (chevron) chevron.classList.toggle('open');
+  }
+}
+
+// Competitor filter
+function filterCompetitors(level, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.competitor-card').forEach(card => {
+    if (level === 'all') {
+      card.style.display = '';
+    } else {
+      card.style.display = card.dataset.threat === level ? '' : 'none';
+    }
+  });
+}
+
+// Cost comparison chart
+const ctx = document.getElementById('costChart');
+if (ctx) {
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Surgery\n(Laparoscopic)', 'Surgery\n(Open)', 'FOLFOX\n(12 cycles)', 'OncoVAX\n(Modelled)'],
+      datasets: [{
+        label: 'Cost (USD)',
+        data: [36395, 44226, 8640, 75000],
+        backgroundColor: [
+          'rgba(59, 130, 246, 0.6)',
+          'rgba(59, 130, 246, 0.4)',
+          'rgba(245, 158, 11, 0.6)',
+          'rgba(34, 197, 94, 0.6)'
+        ],
+        borderColor: [
+          'rgba(59, 130, 246, 0.8)',
+          'rgba(59, 130, 246, 0.6)',
+          'rgba(245, 158, 11, 0.8)',
+          'rgba(34, 197, 94, 0.8)'
+        ],
+        borderWidth: 1,
+        borderRadius: 6,
+        barThickness: 40
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return '$' + context.parsed.x.toLocaleString();
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: {
+            color: '#64748b',
+            font: { family: 'DM Sans', size: 11 },
+            callback: function(value) { return '$' + (value/1000) + 'k'; }
+          }
+        },
+        y: {
+          grid: { display: false },
+          ticks: {
+            color: '#94a3b8',
+            font: { family: 'DM Sans', size: 11 }
+          }
+        }
+      }
+    }
+  });
+}
+</script>
+
+</body>
+</html>

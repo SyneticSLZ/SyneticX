@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leaf Intelligence — Trial Design | OncoVAX Phase IIIb</title>
+<script src="https://cdn.tailwindcss.com"></script>  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+    code, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    body {
+      background: linear-gradient(135deg, #0a0e1a 0%, #111827 40%, #0f172a 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+
+    /* Animations */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes pulse-dot { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+    .fade-up { animation: fadeUp .5s ease-out both; }
+    .fade-up-1 { animation-delay: .05s; }
+    .fade-up-2 { animation-delay: .1s; }
+    .fade-up-3 { animation-delay: .15s; }
+    .fade-up-4 { animation-delay: .2s; }
+    .fade-up-5 { animation-delay: .25s; }
+    .pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+    /* Glass card */
+    .glass {
+      background: rgba(17, 24, 39, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(55, 65, 81, 0.5);
+    }
+    .glass-hover:hover {
+      border-color: rgba(34, 197, 94, 0.3);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.05);
+    }
+
+    /* Sub-nav active */
+    .subnav-btn.active {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    /* Source pill */
+    .src-pill {
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(59,130,246,0.15);
+      color: #93c5fd;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .src-pill:hover { background: rgba(59,130,246,0.3); }
+
+    /* Status badges */
+    .badge-green { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .badge-amber { background: rgba(251,191,36,0.15); color: #fbbf24; }
+    .badge-red { background: rgba(239,68,68,0.15); color: #f87171; }
+
+    /* Severity bar */
+    .sev-critical { background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%); }
+    .sev-high { background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); }
+
+    /* Drilldown */
+    .drilldown-content { max-height: 0; overflow: hidden; transition: max-height .4s ease, opacity .3s; opacity: 0; }
+    .drilldown-content.open { max-height: 2000px; opacity: 1; }
+    .drilldown-trigger .chevron { transition: transform .3s; }
+    .drilldown-trigger.open .chevron { transform: rotate(180deg); }
+
+    /* Timeline */
+    .timeline-node { position: relative; }
+    .timeline-node::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 32px;
+      bottom: -8px;
+      width: 2px;
+      background: linear-gradient(to bottom, rgba(34,197,94,0.4), rgba(34,197,94,0.1));
+    }
+    .timeline-node:last-child::before { display: none; }
+
+    /* Top nav pill style */
+    .topnav-pill {
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #9ca3af;
+      transition: all .2s;
+      cursor: pointer;
+    }
+    .topnav-pill:hover { color: #e5e7eb; background: rgba(255,255,255,0.05); }
+    .topnav-pill.active { color: #fff; background: rgba(255,255,255,0.1); }
+
+    /* Table row hover */
+    .tbl-row:hover { background: rgba(34,197,94,0.04); }
+
+    /* Progress indicator */
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+    :root {
+      --border: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-green-dim: rgba(34, 197, 94, 0.15);
+    }
+    .nav-pill {
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-pill:hover { color: var(--text-secondary); }
+    .nav-pill.active {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.08);
+    }
+    .pulse {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+<!-- ===== TOP HEADER BAR ===== -->
+<header style="background: linear-gradient(180deg, rgba(17,24,39,0.98), rgba(10,14,23,0.95)); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px);">
+  <div style="max-width: 1400px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;">
+
+    <!-- Logo Section -->
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div style="position: relative;">
+        <img src="../leaf.png" alt="Leaf Intelligence" style="height: 48px; width: 48px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.3));" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div style="display: none; height: 40px; width: 40px; border-radius: 10px; background: var(--accent-green-dim); align-items: center; justify-content: center; font-size: 1.2rem;">🍃</div>
+      </div>
+      <div style="display: flex; flex-direction: column;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.05rem; font-weight: 600; color: #e2e8f0;">Leaf Intelligence</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <div style="width: 5px; height: 5px; background: #4ade80; border-radius: 50%;" class="pulse"></div>
+          <span style="font-size: 0.7rem; color: var(--text-muted);">AI Research Platform</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Nav Pills -->
+    <nav style="display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.03); border-radius: 24px; padding: 4px 6px; border: 1px solid var(--border);">
+      <button class="nav-pill" onclick="window.location='index.html'">Dashboard</button>
+      <button class="nav-pill" onclick="window.location='page3-regulatory.html'">Regulatory</button>
+      <button class="nav-pill active">Clinical</button>
+      <button class="nav-pill" onclick="window.location='page4-competition.html'">Competition</button>
+      <button class="nav-pill" onclick="window.location='page5-operations.html'">Operations</button>
+    </nav>
+
+    <!-- Right Side -->
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="font-size: 0.75rem; color: var(--text-muted);">OncoVAX® — NCT02448173</span>
+    </div>
+  </div>
+</header>
+
+  <!-- ═══════════════════ PAGE HEADER + SUB-NAV ═══════════════════ -->
+  <div class="max-w-screen-xl mx-auto px-6 pt-6">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-xs text-gray-500 mb-4">
+      <span>OncoVAX Phase IIIb</span>
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <span class="text-gray-300">Tab 2 — Trial Design</span>
+    </div>
+
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-white mb-1">Trial Design Assessment</h1>
+        <p class="text-sm text-gray-400 max-w-2xl leading-relaxed">Comprehensive evaluation of the Phase IIIb protocol against 2026 FDA standards. Identifies where the 2015 SPA-agreed design holds, where gaps have emerged, and what must change before recruitment opens.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2 py-1 rounded bg-gray-800 text-gray-400">Last updated: Mar 10, 2026</span>
+        <span class="px-2 py-1 rounded bg-green-500 bg-opacity-15 text-green-400">NCT02448173</span>
+      </div>
+    </div>
+
+    <!-- Sub-navigation -->
+    <div class="flex gap-2 overflow-x-auto pb-1 mb-6" id="subnav">
+      <button onclick="showPage('overview')" class="subnav-btn active flex items-center gap-2 px-4 py-2 rounded-lg border border-transparent text-sm font-medium transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Overview
+      </button>
+      <button onclick="showPage('risks')" class="subnav-btn flex items-center gap-2 px-4 py-2 rounded-lg border border-transparent text-sm font-medium transition-all text-gray-400 hover:text-gray-200">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        Design Risks
+      </button>
+      <button onclick="showPage('optimisation')" class="subnav-btn flex items-center gap-2 px-4 py-2 rounded-lg border border-transparent text-sm font-medium transition-all text-gray-400 hover:text-gray-200">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Optimisation
+      </button>
+      <button onclick="showPage('endpoints')" class="subnav-btn flex items-center gap-2 px-4 py-2 rounded-lg border border-transparent text-sm font-medium transition-all text-gray-400 hover:text-gray-200">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Endpoints
+      </button>
+      <button onclick="showPage('stats')" class="subnav-btn flex items-center gap-2 px-4 py-2 rounded-lg border border-transparent text-sm font-medium transition-all text-gray-400 hover:text-gray-200">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+        Statistical Model
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ PAGE CONTENT AREA ═══════════════════ -->
+  <main class="max-w-screen-xl mx-auto px-6 pb-16">
+
+    <!-- ╔══════════════════════════════════════════════════╗ -->
+    <!-- ║         PAGE: OVERVIEW (2a)                      ║ -->
+    <!-- ╚══════════════════════════════════════════════════╝ -->
+    <section id="page-overview">
+      
+      <!-- Intro context -->
+      <div class="glass rounded-xl p-5 mb-6 fade-up">
+        <p class="text-sm text-gray-300 leading-relaxed">
+          The ACTIVE Phase IIIb trial (NCT02448173) is a confirmatory, randomised, multicenter study designed to validate the positive DFS signal observed in the earlier 8701 Phase IIIa trial. FDA granted both Special Protocol Assessment (SPA) and Fast Track designation for this design in September 2015. The trial plans to enrol 550 patients with Stage II colon cancer who have undergone curative resection, randomised 1:1 to surgery plus OncoVAX versus surgery alone. The primary endpoint — disease-free survival — is an FDA-accepted surrogate for adjuvant colon cancer that has supported both accelerated and traditional approvals. Understanding the trial's structure, population, and endpoints is essential context for assessing how well this 2015-era design holds up against 2026 regulatory expectations.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+
+        <!-- LEFT: Trial Identity Cards -->
+        <div class="space-y-4">
+          
+          <!-- Trial Identity -->
+          <div class="glass rounded-xl p-5 fade-up fade-up-1 glass-hover">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-green-500 bg-opacity-15 flex items-center justify-center">
+                <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </div>
+              <h3 class="text-sm font-semibold text-white">Trial Identity</h3>
+            </div>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between items-start">
+                <span class="text-gray-400 w-32 shrink-0">Full Title</span>
+                <span class="text-gray-200 text-right">A Multicenter Study of Active Specific Immunotherapy With OncoVax® in Patients With Stage II Colon Cancer — Phase IIIb</span>
+              </div>
+              <div class="border-t border-gray-800"></div>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-400">NCT ID</span>
+                <a href="https://clinicaltrials.gov/study/NCT02448173" target="_blank" class="text-blue-400 hover:text-blue-300 mono text-xs">NCT02448173 ↗</a>
+              </div>
+              <div class="border-t border-gray-800"></div>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-400">Phase</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-gray-200">Phase IIIb (confirmatory)</span>
+                  <span class="src-pill" title="Source: Viability Stress Test §1; Operational Blueprint §1.1">Viability §1</span>
+                </div>
+              </div>
+              <div class="border-t border-gray-800"></div>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-400">IND</span>
+                <span class="text-gray-200 mono text-xs">BB-IND 4561</span>
+              </div>
+              <div class="border-t border-gray-800"></div>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-400">Design</span>
+                <span class="text-gray-200">Interventional, randomised, parallel, open-label</span>
+              </div>
+              <div class="border-t border-gray-800"></div>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-400">Sample Size</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-white font-semibold">550</span>
+                  <span class="text-gray-400">patients, 1:1 (275 per arm)</span>
+                  <span class="src-pill" title="Source: ClinicalTrials.gov NCT02448173">CT.gov</span>
+                </div>
+              </div>
+              <div class="border-t border-gray-800"></div>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-400">Designations</span>
+                <div class="flex gap-2">
+                  <span class="px-2 py-0.5 text-xs rounded bg-purple-500 bg-opacity-15 text-purple-300">SPA</span>
+                  <span class="px-2 py-0.5 text-xs rounded bg-blue-500 bg-opacity-15 text-blue-300">Fast Track</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Key Dates -->
+          <div class="glass rounded-xl p-5 fade-up fade-up-2 glass-hover">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-blue-500 bg-opacity-15 flex items-center justify-center">
+                <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <h3 class="text-sm font-semibold text-white">Key Dates</h3>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="text-center p-3 rounded-lg bg-gray-800 bg-opacity-50">
+                <div class="text-xs text-gray-500 mb-1">Est. Start</div>
+                <div class="text-sm font-semibold text-white">Aug 2026</div>
+                <span class="src-pill mt-1 inline-block" title="Source: Operational Blueprint §1.3">Blueprint §1.3</span>
+              </div>
+              <div class="text-center p-3 rounded-lg bg-gray-800 bg-opacity-50">
+                <div class="text-xs text-gray-500 mb-1">Primary Completion</div>
+                <div class="text-sm font-semibold text-white">Aug 2031</div>
+                <span class="src-pill mt-1 inline-block" title="Source: ClinicalTrials.gov NCT02448173">CT.gov</span>
+              </div>
+              <div class="text-center p-3 rounded-lg bg-gray-800 bg-opacity-50">
+                <div class="text-xs text-gray-500 mb-1">Study Completion</div>
+                <div class="text-sm font-semibold text-white">Aug 2033</div>
+                <span class="src-pill mt-1 inline-block" title="Source: ClinicalTrials.gov NCT02448173">CT.gov</span>
+              </div>
+            </div>
+            <div class="mt-3 p-3 rounded-lg border border-amber-500 border-opacity-20 bg-amber-500 bg-opacity-5">
+              <div class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-amber-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01"/></svg>
+                <p class="text-xs text-amber-200">Currently only <strong>1 site confirmed</strong> (Halifax Health Medical Center, Port Orange, FL). Protocol is multicenter — additional sites required for accrual targets of ~18–23 patients/month. <span class="src-pill" title="Source: Operational Blueprint §1.3, §5.3">Blueprint §1.3</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Population -->
+          <div class="glass rounded-xl p-5 fade-up fade-up-3 glass-hover">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-cyan-500 bg-opacity-15 flex items-center justify-center">
+                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <h3 class="text-sm font-semibold text-white">Eligible Population</h3>
+            </div>
+            <p class="text-xs text-gray-400 mb-3 leading-relaxed">Patients must have undergone curative resection (R0) with no residual or metastatic disease. CEA must be normalised post-resection before randomisation. This ensures a clean surgical baseline from which DFS events can be measured. <span class="src-pill" title="Source: Operational Blueprint §1.2">Blueprint §1.2</span></p>
+            <div class="space-y-2 text-sm">
+              <div class="flex items-center gap-3 p-2 rounded bg-gray-800 bg-opacity-30">
+                <span class="px-2 py-0.5 text-xs rounded bg-green-500 bg-opacity-15 text-green-300 mono">IIA</span>
+                <span class="text-gray-300">T3N0M0</span>
+                <span class="text-xs text-gray-500 ml-auto">Surgery alone is guideline-concordant SoC</span>
+              </div>
+              <div class="flex items-center gap-3 p-2 rounded bg-gray-800 bg-opacity-30">
+                <span class="px-2 py-0.5 text-xs rounded bg-amber-500 bg-opacity-15 text-amber-300 mono">IIB</span>
+                <span class="text-gray-300">T4aN0M0</span>
+                <span class="text-xs text-red-400 ml-auto">⚠ ACT now recommended by ASCO/NCCN</span>
+              </div>
+              <div class="flex items-center gap-3 p-2 rounded bg-gray-800 bg-opacity-30">
+                <span class="px-2 py-0.5 text-xs rounded bg-red-500 bg-opacity-15 text-red-300 mono">IIC</span>
+                <span class="text-gray-300">T4bN0M0</span>
+                <span class="text-xs text-red-400 ml-auto">⚠ ACT now recommended by ASCO/NCCN</span>
+              </div>
+            </div>
+            <div class="mt-3 text-xs text-gray-500">
+              <strong class="text-gray-400">Key Exclusions:</strong> >1 primary colon cancer; prior chemo or RT; prior malignancy (except CIS cervix, non-melanoma skin). Age ≥18, any sex. <span class="src-pill" title="Source: Operational Blueprint §1.2">Blueprint §1.2</span>
+            </div>
+          </div>
+
+          <!-- Arms -->
+          <div class="glass rounded-xl p-5 fade-up fade-up-4 glass-hover">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-indigo-500 bg-opacity-15 flex items-center justify-center">
+                <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+              </div>
+              <h3 class="text-sm font-semibold text-white">Treatment Arms</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-lg border border-green-500 border-opacity-20 bg-green-500 bg-opacity-5">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                  <span class="text-xs font-semibold text-green-300 uppercase tracking-wider">Experimental</span>
+                </div>
+                <p class="text-sm text-gray-200 font-medium mb-1">Surgery + OncoVAX</p>
+                <p class="text-xs text-gray-400 leading-relaxed">3× weekly intradermal injections within 35 days post-surgery + 6-month booster. Injections 1–2 use autologous tumour cells + BCG; injection 3 uses tumour cells alone. <span class="src-pill" title="Source: ClinicalTrials.gov NCT02448173">CT.gov</span></p>
+              </div>
+              <div class="p-4 rounded-lg border border-gray-600 border-opacity-30 bg-gray-700 bg-opacity-10">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="w-2 h-2 rounded-full bg-gray-400"></span>
+                  <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Control</span>
+                </div>
+                <p class="text-sm text-gray-200 font-medium mb-1">Surgery Alone</p>
+                <p class="text-xs text-gray-400 leading-relaxed">Standard curative colectomy. No adjuvant chemotherapy. No vaccine. This remains guideline-concordant for T3N0 but is now problematic for T4 patients. <span class="src-pill" title="Source: Viability §2.1–2.3">Viability §2</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Endpoints -->
+          <div class="glass rounded-xl p-5 fade-up fade-up-5 glass-hover">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-pink-500 bg-opacity-15 flex items-center justify-center">
+                <svg class="w-4 h-4 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              </div>
+              <h3 class="text-sm font-semibold text-white">Endpoints</h3>
+            </div>
+            <p class="text-xs text-gray-400 mb-3 leading-relaxed">DFS was chosen as the primary endpoint because it is explicitly listed in the FDA Surrogate Endpoint Table for adjuvant colon cancer after complete resection. It has supported both accelerated and traditional approvals in this setting. The definition used — time from curative surgery to confirmed recurrence or death from any cause — matches accepted colon cancer DFS conventions. <span class="src-pill" title="Source: FDA Surrogate Endpoint Table (Aug 2025); 2018 Endpoints Guidance">FDA Endpoints</span></p>
+            <div class="space-y-2">
+              <div class="p-3 rounded-lg bg-green-500 bg-opacity-5 border border-green-500 border-opacity-15">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-xs rounded font-medium badge-green">PRIMARY</span>
+                    <span class="text-sm font-medium text-white">Disease-Free Survival (DFS)</span>
+                  </div>
+                  <span class="text-xs badge-green px-2 py-0.5 rounded">✓ FDA-validated surrogate</span>
+                </div>
+                <p class="text-xs text-gray-400">Time from curative surgery to confirmed tumour recurrence or death from any cause. <span class="src-pill" title="Source: ClinicalTrials.gov NCT02448173">CT.gov</span></p>
+              </div>
+              <div class="p-3 rounded-lg bg-gray-800 bg-opacity-30">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-xs rounded font-medium bg-gray-600 bg-opacity-30 text-gray-300">SECONDARY</span>
+                    <span class="text-sm font-medium text-gray-200">Overall Survival (OS)</span>
+                  </div>
+                  <span class="text-xs badge-amber px-2 py-0.5 rounded">Plan needed per 2025 guidance</span>
+                </div>
+                <p class="text-xs text-gray-400">Time to death from any cause. FDA's 2025 draft OS guidance now expects pre-specified OS analysis even when DFS is primary. <span class="src-pill" title="Source: FDA-Biologics-Evolution §2.3">Biologics §2.3</span></p>
+              </div>
+              <div class="p-3 rounded-lg bg-gray-800 bg-opacity-30">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-xs rounded font-medium bg-gray-600 bg-opacity-30 text-gray-300">SECONDARY</span>
+                    <span class="text-sm font-medium text-gray-200">Recurrence-Free Interval (RFI)</span>
+                  </div>
+                  <span class="text-xs badge-green px-2 py-0.5 rounded">✓ No new requirements</span>
+                </div>
+                <p class="text-xs text-gray-400">Time to recurrence only (excludes non-cancer deaths). Standard adjuvant colon endpoint. <span class="src-pill" title="Source: ClinicalTrials.gov NCT02448173">CT.gov</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Patient Flow Timeline -->
+        <div class="space-y-4">
+          <div class="glass rounded-xl p-5 fade-up fade-up-2 glass-hover">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500 bg-opacity-15 flex items-center justify-center">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+              </div>
+              <h3 class="text-sm font-semibold text-white">Patient Flow Timeline</h3>
+            </div>
+            <p class="text-xs text-gray-400 mb-4 leading-relaxed">Each patient follows this pathway from surgery through to DFS event assessment. The critical constraint is the 35-day manufacturing window: autologous tumour cells must be collected at surgery, shipped to the GMP facility, processed into a sterile vaccine, and returned for the first injection — all within 35 days. Any logistics failure in this window means a lost patient. <span class="src-pill" title="Source: Operational Blueprint §1.2; Viability §6 Threat 5">Blueprint §1.2</span></p>
+
+            <div class="space-y-1 pl-2">
+              
+              <div class="timeline-node flex items-start gap-4 pb-5">
+                <div class="w-8 h-8 rounded-full bg-green-500 bg-opacity-20 flex items-center justify-center shrink-0 mt-0.5 z-10">
+                  <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-white">Curative Surgery (R0 resection)</p>
+                  <p class="text-xs text-gray-400 mt-1">Complete colectomy. Tumour tissue collected for vaccine manufacturing. Must be R0 with no residual disease.</p>
+                </div>
+              </div>
+
+              <div class="timeline-node flex items-start gap-4 pb-5">
+                <div class="w-8 h-8 rounded-full bg-green-500 bg-opacity-20 flex items-center justify-center shrink-0 mt-0.5 z-10">
+                  <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-white">CEA Normalisation Confirmed</p>
+                  <p class="text-xs text-gray-400 mt-1">Post-surgical carcinoembryonic antigen levels must normalise before randomisation to confirm no residual disease burden.</p>
+                </div>
+              </div>
+
+              <div class="timeline-node flex items-start gap-4 pb-5">
+                <div class="w-8 h-8 rounded-full bg-blue-500 bg-opacity-20 flex items-center justify-center shrink-0 mt-0.5 z-10">
+                  <div class="w-3 h-3 rounded-full bg-blue-400"></div>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-white">Randomisation</p>
+                  <p class="text-xs text-gray-400 mt-1">Within 35 days of surgery. 1:1 to experimental (OncoVAX) or control (surgery alone).</p>
+                  <div class="mt-2 px-3 py-2 rounded bg-amber-500 bg-opacity-5 border border-amber-500 border-opacity-20">
+                    <p class="text-xs text-amber-300"><strong>⏱ Critical 35-day manufacturing window</strong> — tumour shipped, processed at GMP facility, vaccine returned.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-node flex items-start gap-4 pb-5">
+                <div class="w-8 h-8 rounded-full bg-green-500 bg-opacity-20 flex items-center justify-center shrink-0 mt-0.5 z-10">
+                  <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-white">Vaccination Series (Experimental Arm Only)</p>
+                  <div class="mt-2 space-y-1.5">
+                    <div class="flex items-center gap-3 text-xs">
+                      <span class="w-16 text-gray-500">Week 1</span>
+                      <span class="text-gray-300">Injection 1 — autologous tumour cells + BCG</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                      <span class="w-16 text-gray-500">Week 2</span>
+                      <span class="text-gray-300">Injection 2 — autologous tumour cells + BCG</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                      <span class="w-16 text-gray-500">Week 3</span>
+                      <span class="text-gray-300">Injection 3 — autologous tumour cells alone</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-node flex items-start gap-4 pb-5">
+                <div class="w-8 h-8 rounded-full bg-indigo-500 bg-opacity-20 flex items-center justify-center shrink-0 mt-0.5 z-10">
+                  <div class="w-3 h-3 rounded-full bg-indigo-400"></div>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-white">Month 6: Booster Injection</p>
+                  <p class="text-xs text-gray-400 mt-1">Single booster dose to reinforce the immune response initiated during the primary series.</p>
+                </div>
+              </div>
+
+              <div class="timeline-node flex items-start gap-4 pb-5">
+                <div class="w-8 h-8 rounded-full bg-gray-500 bg-opacity-20 flex items-center justify-center shrink-0 mt-0.5 z-10">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-white">Follow-up Period</p>
+                  <p class="text-xs text-gray-400 mt-1">CEA + CT imaging every 6–12 months. Both arms followed identically for DFS events.</p>
+                </div>
+              </div>
+
+              <div class="timeline-node flex items-start gap-4">
+                <div class="w-8 h-8 rounded-full bg-pink-500 bg-opacity-20 flex items-center justify-center shrink-0 mt-0.5 z-10">
+                  <svg class="w-4 h-4 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-white">Primary Analysis</p>
+                  <p class="text-xs text-gray-400 mt-1">Event-driven DFS analysis. 3 years after last patient in (~2032–2033). Interim at 2/3 of DFS events. <span class="src-pill" title="Source: ClinicalTrials.gov NCT02448173; Viability §1">CT.gov</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legacy Evidence Card -->
+          <div class="glass rounded-xl p-5 fade-up fade-up-3 glass-hover">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-amber-500 bg-opacity-15 flex items-center justify-center">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              </div>
+              <h3 class="text-sm font-semibold text-white">Legacy Evidence Base</h3>
+            </div>
+            <p class="text-xs text-gray-400 mb-3 leading-relaxed">The Phase IIIb is not the first OncoVAX trial. Five prior colon cancer ASI monotherapy trials enrolled approximately 735 colon cancer patients. The pivotal 8701 Phase IIIa trial — a European multicenter study with centrally manufactured, cGMP-validated vaccine — showed significant DFS improvement in Stage II patients. This legacy dataset forms the confirmatory evidence package alongside the new Phase IIIb. <span class="src-pill" title="Source: OncoVAX History §1.1–1.2; SEC Filing 10-12G/A">OncoVAX History</span></p>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-lg bg-gray-800 bg-opacity-40 text-center">
+                <div class="text-2xl font-bold text-white">~20%</div>
+                <div class="text-xs text-gray-400 mt-1">Absolute survival improvement in 8701 (Stage II, T3–T4)</div>
+                <span class="src-pill mt-1 inline-block" title="Source: Vaccinogen SEC filing; vaccinogentx.com">Vaccinogen</span>
+              </div>
+              <div class="p-3 rounded-lg bg-gray-800 bg-opacity-40 text-center">
+                <div class="text-2xl font-bold text-white">HR ~0.62</div>
+                <div class="text-xs text-gray-400 mt-1">Event-free survival at 15 years (legacy data)</div>
+                <span class="src-pill mt-1 inline-block" title="Source: OncoVAX History; Uyl-de Groot 2005">8701 data</span>
+              </div>
+            </div>
+            <div class="mt-3">
+              <button class="drilldown-trigger flex items-center gap-2 text-xs text-blue-400 hover:text-blue-300 cursor-pointer" onclick="toggleDrilldown(this)">
+                <span>View prior trial summary</span>
+                <svg class="w-3 h-3 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="drilldown-content mt-2">
+                <div class="space-y-2 text-xs">
+                  <div class="flex items-center justify-between p-2 rounded bg-gray-800 bg-opacity-30">
+                    <span class="text-gray-300"><strong>8101</strong> — Phase I pilot, 5 patients (1980s)</span>
+                    <span class="text-gray-500">First-in-human ASI</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded bg-gray-800 bg-opacity-30">
+                    <span class="text-gray-300"><strong>8102</strong> — Phase II/III, 98 randomised (colon+rectal)</span>
+                    <span class="text-green-400">Significant DFS+OS in colon subset</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded bg-gray-800 bg-opacity-30">
+                    <span class="text-gray-300"><strong>ECOG E5283</strong> — Phase III, 412 patients (Stage II–III)</span>
+                    <span class="text-amber-400">No ITT benefit; benefit correlated w/ vaccine quality</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded bg-gray-800 bg-opacity-30">
+                    <span class="text-gray-300"><strong>8701</strong> — Phase IIIa, 254 patients (pivotal)</span>
+                    <span class="text-green-400">Significant DFS benefit in Stage II</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded bg-gray-800 bg-opacity-30">
+                    <span class="text-gray-300"><strong>ASI-2002-01</strong> — Bioequivalence, 15 patients</span>
+                    <span class="text-gray-500">Bridging study (NCT00016133)</span>
+                  </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">Sources: SEC Filing 10-12G/A (sec.gov); Hoover et al. JCO 1993 (pubmed.ncbi.nlm.nih.gov); Harris et al. JCO 2000 (pubmed.ncbi.nlm.nih.gov); Vermorken et al. Lancet 1999; Uyl-de Groot et al. Vaccine 2005.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ╔══════════════════════════════════════════════════╗ -->
+    <!-- ║         PAGE: DESIGN RISKS (2b)                  ║ -->
+    <!-- ╚══════════════════════════════════════════════════╝ -->
+    <section id="page-risks" style="display:none;">
+      
+      <div class="glass rounded-xl p-5 mb-6 fade-up">
+        <p class="text-sm text-gray-300 leading-relaxed">
+          The 2015 SPA-agreed design was appropriate for its time, but five significant threats have emerged as the regulatory, clinical, and scientific landscape has evolved. Two are rated critical because they directly affect the ethical acceptability and scientific contemporaneity of the trial. Three additional high-severity risks relate to timeline exposure, competitive positioning, and manufacturing logistics. Each threat is assessed below with regulatory references and a direct link to a recommended optimisation action.
+        </p>
+      </div>
+
+      <!-- Threat summary bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+        <div class="glass rounded-lg p-3 text-center">
+          <div class="text-2xl font-bold text-white">5</div>
+          <div class="text-xs text-gray-500">Total Threats</div>
+        </div>
+        <div class="glass rounded-lg p-3 text-center border border-red-500 border-opacity-20">
+          <div class="text-2xl font-bold text-red-400">2</div>
+          <div class="text-xs text-red-400">Critical</div>
+        </div>
+        <div class="glass rounded-lg p-3 text-center border border-amber-500 border-opacity-20">
+          <div class="text-2xl font-bold text-amber-400">3</div>
+          <div class="text-xs text-amber-400">High</div>
+        </div>
+        <div class="glass rounded-lg p-3 text-center">
+          <div class="text-2xl font-bold text-green-400">0</div>
+          <div class="text-xs text-gray-500">Medium</div>
+        </div>
+        <div class="glass rounded-lg p-3 text-center">
+          <div class="text-2xl font-bold text-gray-500">0</div>
+          <div class="text-xs text-gray-500">Low</div>
+        </div>
+      </div>
+
+      <!-- Threat Cards Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- THREAT 1 -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-1 glass-hover">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg bg-red-500 bg-opacity-20 flex items-center justify-center text-red-400 font-bold text-sm">1</span>
+              <h3 class="text-sm font-semibold text-white">Control Arm Misaligned for T4 Stage II</h3>
+            </div>
+            <span class="px-2 py-1 text-xs font-semibold rounded badge-red">CRITICAL</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-gray-800 mb-3"><div class="h-full rounded-full sev-critical" style="width:95%"></div></div>
+          <p class="text-xs text-gray-300 leading-relaxed mb-3">
+            T4N0 (Stage IIB/IIC) patients are now clearly recommended adjuvant chemotherapy (ACT) by both ASCO 2022 and NCCN 2024 guidelines. Randomising these patients to surgery alone in the control arm conflicts with ICH E10 and 21 CFR 314.126, which expect active-control designs when withholding known effective therapy would be contrary to the patient's interest. <span class="src-pill" title="Source: Viability §6 Threat 1, §2.1–2.3; ASCO 2022 (pubmed.ncbi.nlm.nih.gov); NCCN 2024 (link.springer.com)">Viability §6.1</span>
+          </p>
+          <div class="mb-3">
+            <button class="drilldown-trigger flex items-center gap-2 text-xs text-blue-400 hover:text-blue-300 cursor-pointer" onclick="toggleDrilldown(this)">
+              <span>View three-part risk breakdown</span>
+              <svg class="w-3 h-3 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="drilldown-content mt-2 space-y-2">
+              <div class="p-2 rounded bg-red-500 bg-opacity-5 border-l-2 border-red-500 text-xs text-gray-300">
+                <strong class="text-red-300">1. Ethical/IRB friction</strong> — US sites may refuse to randomise T4 patients to surgery-alone. This would slow or prevent accrual in a patient subgroup critical to sample size.
+              </div>
+              <div class="p-2 rounded bg-red-500 bg-opacity-5 border-l-2 border-red-500 text-xs text-gray-300">
+                <strong class="text-red-300">2. Regulatory critique</strong> — FDA could argue the control arm is not aligned with contemporary SoC for the high-risk subgroup, weakening the adequacy finding under 21 CFR 314.126. <span class="src-pill" title="Source: 21 CFR 314.126 (law.cornell.edu); ICH E10 (fda.gov)">21 CFR 314.126</span>
+              </div>
+              <div class="p-2 rounded bg-red-500 bg-opacity-5 border-l-2 border-red-500 text-xs text-gray-300">
+                <strong class="text-red-300">3. Clinical adoption risk</strong> — Even if positive, oncologists will ask "does OncoVAX beat modern ACT?" not just "does it beat observation?"
+              </div>
+              <div class="p-2 rounded bg-green-500 bg-opacity-5 border-l-2 border-green-500 text-xs text-gray-300">
+                <strong class="text-green-300">T3N0 (Stage IIA) remains safe</strong> — Surgery alone is still guideline-concordant for this subgroup. <span class="src-pill" title="Source: ASCO 2022; Viability §2.1">ASCO 2022</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="showPage('optimisation')" class="text-xs text-green-400 hover:text-green-300 flex items-center gap-1">
+            → Action 1: Re-Align T4 Subgroup
+          </button>
+        </div>
+
+        <!-- THREAT 2 -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-2 glass-hover">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg bg-red-500 bg-opacity-20 flex items-center justify-center text-red-400 font-bold text-sm">2</span>
+              <h3 class="text-sm font-semibold text-white">No ctDNA/MRD Integration</h3>
+            </div>
+            <span class="px-2 py-1 text-xs font-semibold rounded badge-red">CRITICAL</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-gray-800 mb-3"><div class="h-full rounded-full sev-critical" style="width:90%"></div></div>
+          <p class="text-xs text-gray-300 leading-relaxed mb-3">
+            NCT02448173 does not include ctDNA collection or analysis as currently posted. By the 2033 readout, the dominant risk-stratification paradigm for early-stage colon cancer may well have shifted from "stage + pathology" to "stage + pathology + ctDNA MRD." FDA's 2024 guidance explicitly positions ctDNA for enrichment, stratification, and exploratory endpoints in curative-intent trials. <span class="src-pill" title="Source: Viability §6 Threat 2, §3.2; FDA 2024 ctDNA Guidance (hhs.gov)">Viability §6.2</span>
+          </p>
+          <div class="mb-3">
+            <button class="drilldown-trigger flex items-center gap-2 text-xs text-blue-400 hover:text-blue-300 cursor-pointer" onclick="toggleDrilldown(this)">
+              <span>View three-part risk breakdown</span>
+              <svg class="w-3 h-3 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="drilldown-content mt-2 space-y-2">
+              <div class="p-2 rounded bg-red-500 bg-opacity-5 border-l-2 border-red-500 text-xs text-gray-300">
+                <strong class="text-red-300">Scientific</strong> — By 2033, a trial without ctDNA data risks being viewed as out of step with contemporary risk stratification, limiting cross-trial comparisons.
+              </div>
+              <div class="p-2 rounded bg-red-500 bg-opacity-5 border-l-2 border-red-500 text-xs text-gray-300">
+                <strong class="text-red-300">Regulatory</strong> — FDA 2024 guidance encourages sponsors to embed ctDNA for enrichment and exploratory endpoints. Sponsors are told to "consult FDA if they plan to incorporate ctDNA." Not leveraging NCT02448173 for ctDNA-OncoVAX data is a major missed opportunity. <span class="src-pill" title="Source: FDA 2024 ctDNA Guidance (hhs.gov)">FDA 2024</span>
+              </div>
+              <div class="p-2 rounded bg-red-500 bg-opacity-5 border-l-2 border-red-500 text-xs text-gray-300">
+                <strong class="text-red-300">Commercial</strong> — Key market questions (does OncoVAX benefit ctDNA+ patients? can it replace chemo in ctDNA- patients?) will lack data, creating an adoption barrier.
+              </div>
+            </div>
+          </div>
+          <button onclick="showPage('optimisation')" class="text-xs text-green-400 hover:text-green-300 flex items-center gap-1">
+            → Action 2: Embed ctDNA/MRD Programme
+          </button>
+        </div>
+
+        <!-- THREAT 3 -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-3 glass-hover">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg bg-amber-500 bg-opacity-20 flex items-center justify-center text-amber-400 font-bold text-sm">3</span>
+              <h3 class="text-sm font-semibold text-white">7-Year Timeline vs Shifting Landscape</h3>
+            </div>
+            <span class="px-2 py-1 text-xs font-semibold rounded badge-amber">HIGH</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-gray-800 mb-3"><div class="h-full rounded-full sev-high" style="width:75%"></div></div>
+          <p class="text-xs text-gray-300 leading-relaxed mb-3">
+            The 2026–2033 timeline means that by the time DFS data mature, multiple MRD-guided and IO strategies may have redefined standard of care. CIRCULATE-US, BNT122-01, and other ctDNA-guided trials may report by 2028–2030, creating a very different competitive backdrop at OncoVAX's 2033 readout. There is a non-trivial chance that practice patterns and guidelines will move faster than the trial. <span class="src-pill" title="Source: Viability §6 Threat 3">Viability §6.3</span>
+          </p>
+          <button onclick="showPage('optimisation')" class="text-xs text-green-400 hover:text-green-300 flex items-center gap-1">
+            → Action 4: Add Futility Interim
+          </button>
+        </div>
+
+        <!-- THREAT 4 -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-4 glass-hover">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg bg-amber-500 bg-opacity-20 flex items-center justify-center text-amber-400 font-bold text-sm">4</span>
+              <h3 class="text-sm font-semibold text-white">No Combination Arm vs Modern ACT</h3>
+            </div>
+            <span class="px-2 py-1 text-xs font-semibold rounded badge-amber">HIGH</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-gray-800 mb-3"><div class="h-full rounded-full sev-high" style="width:70%"></div></div>
+          <p class="text-xs text-gray-300 leading-relaxed mb-3">
+            By 2030+, clinical choices will likely include surgery alone, surgery + ctDNA-guided ACT, and surgery + ACT + IO in selected subsets. OncoVAX's trial has none of these comparators. A positive result versus surgery alone will not answer the question payers and formulary committees will ask: "does OncoVAX add to FOLFOX?" <span class="src-pill" title="Source: Viability §6 Threat 4">Viability §6.4</span>
+          </p>
+          <button onclick="showPage('optimisation')" class="text-xs text-green-400 hover:text-green-300 flex items-center gap-1">
+            → Action 5: Plan Combination Arm / Phase IV
+          </button>
+        </div>
+
+        <!-- THREAT 5 (full width) -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-5 glass-hover lg:col-span-2">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg bg-amber-500 bg-opacity-20 flex items-center justify-center text-amber-400 font-bold text-sm">5</span>
+              <h3 class="text-sm font-semibold text-white">Autologous Manufacturing Operational Risk</h3>
+            </div>
+            <span class="px-2 py-1 text-xs font-semibold rounded badge-amber">HIGH</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-gray-800 mb-3"><div class="h-full rounded-full sev-high" style="width:65%"></div></div>
+          <p class="text-xs text-gray-300 leading-relaxed">
+            OncoVAX uses centralised GMP manufacturing (historically in Emmen, Netherlands). Each patient's tumour must be collected at surgery, shipped under cold-chain conditions, processed into a sterile autologous vaccine, and returned within the 35-day window. Each patient equals a unique manufacturing run — any failure during the long accrual window means a patient lost from the trial. Cold-chain failure, contamination, or logistics breakdown affects data integrity. While Vaccinogen's planned consortium model (global CDMO + CRO) is a mitigant, the inherent operational fragility of autologous manufacturing at scale remains a material risk. <span class="src-pill" title="Source: Viability §6 Threat 5; Operational Blueprint §1.2; pmc.ncbi.nlm.nih.gov">Viability §6.5</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ╔══════════════════════════════════════════════════╗ -->
+    <!-- ║         PAGE: OPTIMISATION (2c)                  ║ -->
+    <!-- ╚══════════════════════════════════════════════════╝ -->
+    <section id="page-optimisation" style="display:none;">
+      
+      <div class="glass rounded-xl p-5 mb-6 fade-up">
+        <p class="text-sm text-gray-300 leading-relaxed">
+          These five actions directly address the identified design threats while respecting SPA constraints. They are ranked by urgency: actions marked "Must Do Before Launch" are prerequisites for regulatory and ethical credibility. Actions marked "Recommended" strengthen the trial's competitive positioning and statistical rigour. Any modification to the SPA-agreed design must follow the formal SPA amendment process — FDA and sponsor must agree in writing, and the modified agreement is binding in the same manner as the original.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+
+        <!-- ACTION 1 -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-1 glass-hover">
+          <div class="flex flex-col md:flex-row md:items-start gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="w-10 h-10 rounded-xl bg-red-500 bg-opacity-15 flex items-center justify-center text-red-400 font-bold text-lg">1</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">Re-Align T4 Subgroup with Current SoC</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded badge-red mt-1 inline-block">MUST DO BEFORE LAUNCH</span>
+              </div>
+            </div>
+            <div class="flex-1 text-xs text-gray-300 leading-relaxed space-y-2">
+              <p><strong class="text-white">What:</strong> Sub-stratify T4 patients. Either offer FOLFOX/CAPOX in the control arm for Stage IIB/IIC, or run a T3-only cohort with surgery-alone control. <span class="src-pill" title="Source: Viability §9.1">Viability §9.1</span></p>
+              <p><strong class="text-white">How:</strong> Protocol amendment + SPA amendment request (Type B meeting with FDA). FDA's SPA guidance allows modification "after testing begins if FDA and the sponsor agree in writing." <span class="src-pill" title="Source: FDA SPA Guidance 2018 (fda.gov)">FDA SPA</span></p>
+              <p><strong class="text-green-300">Benefit:</strong> Removes IRB friction; aligns with ICH E10; preserves T3 cohort for strongest regulatory/ethical case.</p>
+              <p><strong class="text-amber-300">Trade-off:</strong> Narrows target population if T4 is excluded; or complicates analysis plan if T4-FOLFOX sub-group is added.</p>
+            </div>
+            <div class="shrink-0 self-start">
+              <span class="px-3 py-1.5 text-xs rounded-lg bg-gray-800 text-gray-400 border border-gray-700">Not Started</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION 2 -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-2 glass-hover">
+          <div class="flex flex-col md:flex-row md:items-start gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="w-10 h-10 rounded-xl bg-red-500 bg-opacity-15 flex items-center justify-center text-red-400 font-bold text-lg">2</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">Embed ctDNA/MRD Biomarker Programme</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded badge-red mt-1 inline-block">MUST DO BEFORE LAUNCH</span>
+              </div>
+            </div>
+            <div class="flex-1 text-xs text-gray-300 leading-relaxed space-y-2">
+              <p><strong class="text-white">What:</strong> Add pre-specified ctDNA collection at: (a) baseline post-surgery, (b) 3 months, (c) 6 months, (d) at each recurrence event. Keep DFS as primary endpoint. Use a tumour-informed MRD assay (e.g., Signatera). <span class="src-pill" title="Source: Viability §9.2; FDA 2024 ctDNA Guidance (hhs.gov)">Viability §9.2</span></p>
+              <p><strong class="text-white">How:</strong> Amend protocol biomarker section. Request Type C FDA meeting to confirm ctDNA collection plan is acceptable and that DFS remains primary. Use ctDNA MRD status as a stratification factor at randomisation. <span class="src-pill" title="Source: FDA 2024 ctDNA Guidance (hhs.gov)">FDA 2024</span></p>
+              <p><strong class="text-green-300">Benefit:</strong> Enables ctDNA-positive subgroup analysis; generates data for potential future AA pathway; positions trial as contemporary with 2024 FDA guidance; no threat to primary endpoint.</p>
+              <p><strong class="text-amber-300">Trade-off:</strong> Added cost per patient for ctDNA assays (~$500–$2,000 per draw × 4 timepoints × 550 patients = ~$1.1M–$4.4M total).</p>
+              <div class="p-2 rounded bg-green-500 bg-opacity-5 border border-green-500 border-opacity-15">
+                <p class="text-green-300"><strong>Key insight:</strong> Adding ctDNA as exploratory costs ~$0.5–1M but creates a potential Accelerated Approval pathway worth ~$8–22M in NPV acceleration. <span class="src-pill" title="Source: Operational Blueprint Executive Summary">Blueprint</span></p>
+              </div>
+            </div>
+            <div class="shrink-0 self-start">
+              <span class="px-3 py-1.5 text-xs rounded-lg bg-gray-800 text-gray-400 border border-gray-700">Not Started</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION 3 -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-3 glass-hover">
+          <div class="flex flex-col md:flex-row md:items-start gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="w-10 h-10 rounded-xl bg-red-500 bg-opacity-15 flex items-center justify-center text-red-400 font-bold text-lg">3</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">Request Type B FDA Meeting to Confirm SPA Alignment</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded badge-red mt-1 inline-block">URGENT</span>
+              </div>
+            </div>
+            <div class="flex-1 text-xs text-gray-300 leading-relaxed space-y-2">
+              <p><strong class="text-white">What:</strong> Pro-active meeting to confirm that the 2024 ctDNA guidance and 2022 ASCO SoC updates do not constitute "substantial scientific issues" triggering SPA reconsideration. <span class="src-pill" title="Source: Regulatory Assessment §5.4.2; Viability §5.2">Regulatory §5.4.2</span></p>
+              <p><strong class="text-white">How:</strong> Submit meeting request with clinical background package before IND activation.</p>
+              <p><strong class="text-green-300">Benefit:</strong> De-risks surprise regulatory challenge at BLA; signals good faith to FDA. Historical SPA rescissions are rare (&lt;1%), but proactive dialogue significantly reduces risk. <span class="src-pill" title="Source: FDA SPA Guidance (fda.gov)">FDA SPA</span></p>
+            </div>
+            <div class="shrink-0 self-start">
+              <span class="px-3 py-1.5 text-xs rounded-lg bg-gray-800 text-gray-400 border border-gray-700">Not Started</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION 4 -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-4 glass-hover">
+          <div class="flex flex-col md:flex-row md:items-start gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="w-10 h-10 rounded-xl bg-amber-500 bg-opacity-15 flex items-center justify-center text-amber-400 font-bold text-lg">4</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">Add Pre-Specified Futility Interim</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded badge-amber mt-1 inline-block">RECOMMENDED</span>
+              </div>
+            </div>
+            <div class="flex-1 text-xs text-gray-300 leading-relaxed space-y-2">
+              <p><strong class="text-white">What:</strong> Add an early futility stopping rule at 1/3 of DFS events, in addition to the existing efficacy interim at 2/3 events. <span class="src-pill" title="Source: Regulatory Assessment §3.1">Regulatory §3.1</span></p>
+              <p><strong class="text-white">How:</strong> Protocol amendment; DSMB charter update; alpha spending plan revision.</p>
+              <p><strong class="text-green-300">Benefit:</strong> Protects trial budget and timeline if vaccine shows no early benefit signal; aligns with modern adaptive trial design expectations.</p>
+            </div>
+            <div class="shrink-0 self-start">
+              <span class="px-3 py-1.5 text-xs rounded-lg bg-gray-800 text-gray-400 border border-gray-700">Not Started</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION 5 -->
+        <div class="glass rounded-xl p-5 fade-up fade-up-5 glass-hover">
+          <div class="flex flex-col md:flex-row md:items-start gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="w-10 h-10 rounded-xl bg-amber-500 bg-opacity-15 flex items-center justify-center text-amber-400 font-bold text-lg">5</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">Lifecycle: Plan Combination Arm / Phase IV</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded badge-amber mt-1 inline-block">RECOMMENDED</span>
+              </div>
+            </div>
+            <div class="flex-1 text-xs text-gray-300 leading-relaxed space-y-2">
+              <p><strong class="text-white">What:</strong> Design a follow-on Phase II randomised trial (or sub-study) of OncoVAX + FOLFOX vs FOLFOX alone for T4 patients. <span class="src-pill" title="Source: Viability §9.4">Viability §9.4</span></p>
+              <p><strong class="text-green-300">Benefit:</strong> Provides the "vs ACT" data that payers and KOLs will demand; can run in parallel with the Phase IIIb. FDA's ctDNA guidance highlights MRD-positive enrichment as suitable for escalation trials. <span class="src-pill" title="Source: FDA 2024 ctDNA Guidance (hhs.gov)">FDA 2024</span></p>
+            </div>
+            <div class="shrink-0 self-start">
+              <span class="px-3 py-1.5 text-xs rounded-lg bg-gray-800 text-gray-400 border border-gray-700">Not Started</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ╔══════════════════════════════════════════════════╗ -->
+    <!-- ║         PAGE: ENDPOINTS (2d)                     ║ -->
+    <!-- ╚══════════════════════════════════════════════════╝ -->
+    <section id="page-endpoints" style="display:none;">
+      
+      <div class="glass rounded-xl p-5 mb-6 fade-up">
+        <p class="text-sm text-gray-300 leading-relaxed">
+          DFS remains the trial's primary endpoint and is well-supported by FDA guidance and precedent. However, three developments since 2015 require attention: the 2025 draft OS guidance now expects pre-specified OS analysis even when DFS is primary; ctDNA/MRD has emerged as a potential future surrogate but is not yet validated; and dMMR/MSI-H stratification is now expected for trials in this population. This section assesses DFS validity, compares the 2015 SPA design against 2026 expectations, and maps the future endpoints roadmap.
+        </p>
+      </div>
+
+      <!-- DFS Validity Panel -->
+      <div class="glass rounded-xl p-5 mb-6 fade-up fade-up-1 glass-hover">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 rounded-lg bg-green-500 bg-opacity-15 flex items-center justify-center">
+            <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="text-sm font-semibold text-white">DFS Endpoint Validity Assessment</h3>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between p-3 rounded-lg bg-gray-800 bg-opacity-30 tbl-row cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center gap-3">
+              <span class="text-green-400 text-lg">✓</span>
+              <div>
+                <p class="text-sm text-gray-200">FDA regulatory validity</p>
+                <p class="text-xs text-gray-500">DFS explicitly listed in FDA Surrogate Endpoint Table for adjuvant colon cancer</p>
+              </div>
+            </div>
+            <span class="text-xs badge-green px-2 py-1 rounded">VALID</span>
+          </div>
+          <div class="drilldown-content px-4 pb-2">
+            <p class="text-xs text-gray-400 leading-relaxed p-2 rounded bg-gray-900">The FDA Surrogate Endpoint Table (updated August 29, 2025) lists DFS in "patients receiving adjuvant therapy following complete surgical resection of colon cancer" as a surrogate endpoint that has supported both accelerated and traditional approvals. This is the strongest possible regulatory endorsement for the chosen endpoint. <span class="src-pill" title="Source: FDA Surrogate Endpoint Table (fda.gov); Regulatory Assessment §1.1">FDA Table</span></p>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-lg bg-gray-800 bg-opacity-30 tbl-row cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center gap-3">
+              <span class="text-green-400 text-lg">✓</span>
+              <div>
+                <p class="text-sm text-gray-200">Definition alignment</p>
+                <p class="text-xs text-gray-500">"Time from curative surgery to confirmed recurrence or death from any cause"</p>
+              </div>
+            </div>
+            <span class="text-xs badge-green px-2 py-1 rounded">VALID</span>
+          </div>
+          <div class="drilldown-content px-4 pb-2">
+            <p class="text-xs text-gray-400 leading-relaxed p-2 rounded bg-gray-900">The DFS definition used in NCT02448173 — time from curative surgery to objective evidence of tumour recurrence or death from any cause — matches accepted colon cancer DFS conventions used across adjuvant trials (ACCENT, IDEA, and others). <span class="src-pill" title="Source: ClinicalTrials.gov NCT02448173; Viability §7.1">CT.gov</span></p>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-lg bg-gray-800 bg-opacity-30 tbl-row cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center gap-3">
+              <span class="text-green-400 text-lg">✓</span>
+              <div>
+                <p class="text-sm text-gray-200">2018 FDA Endpoints Guidance</p>
+                <p class="text-xs text-gray-500">"Improvement in DFS has supported drug approval in selected adjuvant settings"</p>
+              </div>
+            </div>
+            <span class="text-xs badge-green px-2 py-1 rounded">VALID</span>
+          </div>
+          <div class="drilldown-content px-4 pb-2">
+            <p class="text-xs text-gray-400 leading-relaxed p-2 rounded bg-gray-900">FDA's 2018 final guidance "Clinical Trial Endpoints for the Approval of Cancer Drugs and Biologics" explicitly states DFS is a clinical endpoint (not merely a surrogate) in adjuvant settings and has been the primary basis for approval in adjuvant colon cancer. The ODAC in 2004 specifically recommended DFS as a clinical endpoint for colon cancer in the surgical adjuvant setting. <span class="src-pill" title="Source: FDA 2018 Endpoints Guidance (fda.gov); Regulatory Assessment §1.1">FDA 2018</span></p>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-lg bg-gray-800 bg-opacity-30 tbl-row cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center gap-3">
+              <span class="text-amber-400 text-lg">⚠</span>
+              <div>
+                <p class="text-sm text-gray-200">2025 OS draft guidance pressure</p>
+                <p class="text-xs text-gray-500">FDA now expects OS corroboration for BLA — even when DFS is primary</p>
+              </div>
+            </div>
+            <span class="text-xs badge-amber px-2 py-1 rounded">PLAN NEEDED</span>
+          </div>
+          <div class="drilldown-content px-4 pb-2">
+            <p class="text-xs text-gray-400 leading-relaxed p-2 rounded bg-gray-900">In August 2025, FDA's OCE issued draft guidance "Approaches to Assessment of Overall Survival in Oncology Clinical Trials" which focuses on OS assessment when it is not the primary endpoint. Even if DFS remains primary, FDA now expects: definition of OS as a safety and benefit endpoint, pre-specified OS analysis at the primary DFS cut, and careful alpha-spending for any interim OS looks. The current SPA protocol treats OS only as a secondary endpoint without a pre-specified analysis plan — this is a gap that needs addressing. <span class="src-pill" title="Source: FDA 2025 Draft OS Guidance (fda.gov); Biologics Evolution §2.3">FDA 2025</span></p>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-lg bg-gray-800 bg-opacity-30 tbl-row cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center gap-3">
+              <span class="text-green-400 text-lg">✓</span>
+              <div>
+                <p class="text-sm text-gray-200">ctDNA as future surrogate</p>
+                <p class="text-xs text-gray-500">MRD/ctDNA "not a validated surrogate endpoint" per FDA 2024 ODAC</p>
+              </div>
+            </div>
+            <span class="text-xs badge-green px-2 py-1 rounded">DFS PRIMARY APPROPRIATE</span>
+          </div>
+          <div class="drilldown-content px-4 pb-2">
+            <p class="text-xs text-gray-400 leading-relaxed p-2 rounded bg-gray-900">The 2024 FDA Oncology Endpoint workshop explicitly concluded: MRD is not a validated surrogate endpoint — MRD is prognostic. This means DFS as primary endpoint remains the correct choice for registration purposes. ctDNA should be collected for exploratory analyses but should not replace DFS as the basis for approval. <span class="src-pill" title="Source: FDA 2024 ODAC (fda.gov); Viability §3.1">FDA 2024 ODAC</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Endpoint Comparison Table -->
+      <div class="glass rounded-xl p-5 mb-6 fade-up fade-up-2 glass-hover">
+        <div class="flex items-center gap-2 mb-4">
+          <h3 class="text-sm font-semibold text-white">2015 SPA vs 2026 FDA Expectations</h3>
+        </div>
+        <p class="text-xs text-gray-400 mb-4 leading-relaxed">This comparison identifies where the original 2015 design still aligns with current FDA expectations and where gaps have opened. Two of the five dimensions show no gap. Two show moderate gaps that are addressable through protocol amendment. One — ctDNA/MRD integration — shows a major gap that represents both a vulnerability and an opportunity. <span class="src-pill" title="Source: SPA Basis Report §3.1; Regulatory Assessment §3.1–3.2">SPA Report §3</span></p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-gray-700">
+                <th class="text-left py-3 px-3 text-gray-400 font-medium w-28">Endpoint</th>
+                <th class="text-left py-3 px-3 text-gray-400 font-medium">2015 SPA Design</th>
+                <th class="text-left py-3 px-3 text-gray-400 font-medium">2026 FDA Expectation</th>
+                <th class="text-center py-3 px-3 text-gray-400 font-medium w-28">Gap</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-gray-800 tbl-row">
+                <td class="py-3 px-3 text-gray-200 font-medium">Primary (DFS)</td>
+                <td class="py-3 px-3 text-gray-300">DFS — agreed by FDA as primary efficacy endpoint</td>
+                <td class="py-3 px-3 text-gray-300">DFS still acceptable for traditional approval in adjuvant colon</td>
+                <td class="py-3 px-3 text-center"><span class="badge-green px-2 py-0.5 rounded text-xs">✓ No gap</span></td>
+              </tr>
+              <tr class="border-b border-gray-800 tbl-row">
+                <td class="py-3 px-3 text-gray-200 font-medium">OS</td>
+                <td class="py-3 px-3 text-gray-300">Secondary only, no pre-specified analysis plan</td>
+                <td class="py-3 px-3 text-gray-300">OS trend analysis expected at DFS cut per 2025 draft guidance</td>
+                <td class="py-3 px-3 text-center"><span class="badge-amber px-2 py-0.5 rounded text-xs">⚠ Add OS plan</span></td>
+              </tr>
+              <tr class="border-b border-gray-800 tbl-row">
+                <td class="py-3 px-3 text-gray-200 font-medium">RFI</td>
+                <td class="py-3 px-3 text-gray-300">Secondary endpoint</td>
+                <td class="py-3 px-3 text-gray-300">Standard, no new requirements</td>
+                <td class="py-3 px-3 text-center"><span class="badge-green px-2 py-0.5 rounded text-xs">✓ No gap</span></td>
+              </tr>
+              <tr class="border-b border-gray-800 tbl-row">
+                <td class="py-3 px-3 text-gray-200 font-medium">ctDNA MRD</td>
+                <td class="py-3 px-3 text-gray-300">Not collected</td>
+                <td class="py-3 px-3 text-gray-300">2024 guidance: sponsors should "seriously consider" MRD for enrichment/stratification</td>
+                <td class="py-3 px-3 text-center"><span class="badge-red px-2 py-0.5 rounded text-xs">⬤ Major gap</span></td>
+              </tr>
+              <tr class="tbl-row">
+                <td class="py-3 px-3 text-gray-200 font-medium">Biomarker stratification</td>
+                <td class="py-3 px-3 text-gray-300">Not specified</td>
+                <td class="py-3 px-3 text-gray-300">dMMR/MSI-H stratification expected — MSI-H patients have different prognosis (~90% 5yr OS)</td>
+                <td class="py-3 px-3 text-center"><span class="badge-amber px-2 py-0.5 rounded text-xs">⚠ Add stratification</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Future Endpoints Roadmap -->
+      <div class="glass rounded-xl p-5 fade-up fade-up-3 glass-hover">
+        <div class="flex items-center gap-2 mb-4">
+          <h3 class="text-sm font-semibold text-white">Future Endpoints Roadmap</h3>
+        </div>
+        <p class="text-xs text-gray-400 mb-4 leading-relaxed">The diagram below shows how the current endpoint structure connects to a potential future regulatory pathway. If ctDNA is added as an exploratory endpoint and the ctDNA-positive subgroup shows a strong treatment signal, this creates a secondary path to Accelerated Approval based on ctDNA clearance — with the confirmatory DFS data from the main trial already in hand.</p>
+        <div class="p-4 rounded-lg bg-gray-900 bg-opacity-50 border border-gray-800">
+          <div class="space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded bg-green-500 bg-opacity-20 flex items-center justify-center shrink-0 mt-0.5"><span class="text-green-400 text-xs">●</span></div>
+              <div>
+                <p class="text-sm font-medium text-white">Current Trial (NCT02448173)</p>
+                <div class="ml-4 mt-2 space-y-1.5">
+                  <p class="text-xs text-gray-300 flex items-center gap-2"><span class="badge-green px-1.5 py-0.5 rounded text-xs">✓</span> Primary: DFS — fully validated</p>
+                  <p class="text-xs text-gray-300 flex items-center gap-2"><span class="badge-amber px-1.5 py-0.5 rounded text-xs">⚠</span> Secondary: OS — needs pre-specified analysis plan</p>
+                  <p class="text-xs text-gray-300 flex items-center gap-2"><span class="badge-green px-1.5 py-0.5 rounded text-xs">✓</span> Secondary: RFI — no changes needed</p>
+                  <p class="text-xs text-gray-300 flex items-center gap-2"><span class="badge-red px-1.5 py-0.5 rounded text-xs">NEW</span> Proposed: ctDNA (exploratory) — must add</p>
+                </div>
+              </div>
+            </div>
+            <div class="ml-3 w-0.5 h-6 bg-green-500 bg-opacity-30"></div>
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded bg-blue-500 bg-opacity-20 flex items-center justify-center shrink-0 mt-0.5"><span class="text-blue-400 text-xs">▶</span></div>
+              <div>
+                <p class="text-sm font-medium text-blue-300">If ctDNA-positive subgroup shows strong signal:</p>
+                <div class="ml-4 mt-2 space-y-1">
+                  <p class="text-xs text-gray-300">→ Future Accelerated Approval filing based on ctDNA clearance</p>
+                  <p class="text-xs text-gray-300">→ Confirmatory DFS data from main trial already available</p>
+                  <p class="text-xs text-gray-300">→ NPV acceleration estimated at $8–22M <span class="src-pill" title="Source: Operational Blueprint Executive Summary">Blueprint</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ╔══════════════════════════════════════════════════╗ -->
+    <!-- ║         PAGE: STATISTICAL MODEL (2e)             ║ -->
+    <!-- ╚══════════════════════════════════════════════════╝ -->
+    <section id="page-stats" style="display:none;">
+      
+      <div class="glass rounded-xl p-5 mb-6 fade-up">
+        <p class="text-sm text-gray-300 leading-relaxed">
+          The statistical design uses a straightforward event-driven model powered from the 8701 Phase IIIa data. While the fundamental structure is sound — randomised, parallel-arm, with a validated endpoint — several risk flags have emerged since 2015. The most significant concern is that power calculations are based on pre-modern-surgery baseline event rates, which means actual DFS events may accumulate more slowly than expected. The ICH E9(R1) estimand framework (adopted by FDA in 2021) now requires explicit handling of intercurrent events, which is absent from the current protocol.
+        </p>
+      </div>
+
+      <!-- Stat Parameter Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="glass rounded-xl p-4 text-center fade-up fade-up-1">
+          <div class="text-3xl font-bold text-white">550</div>
+          <div class="text-xs text-gray-500 mt-1">Total Patients</div>
+          <span class="src-pill mt-1 inline-block" title="Source: ClinicalTrials.gov">CT.gov</span>
+        </div>
+        <div class="glass rounded-xl p-4 text-center fade-up fade-up-2">
+          <div class="text-3xl font-bold text-white">1:1</div>
+          <div class="text-xs text-gray-500 mt-1">Randomisation</div>
+          <div class="text-xs text-gray-400">275 per arm</div>
+        </div>
+        <div class="glass rounded-xl p-4 text-center fade-up fade-up-3">
+          <div class="flex justify-center gap-1 items-baseline">
+            <span class="text-3xl font-bold text-white">α</span>
+            <span class="text-lg text-gray-300">=0.005</span>
+          </div>
+          <div class="text-xs text-gray-500 mt-1">Alpha (interim)</div>
+          <span class="src-pill mt-1 inline-block" title="Source: ClinicalTrials.gov">CT.gov</span>
+        </div>
+        <div class="glass rounded-xl p-4 text-center fade-up fade-up-4">
+          <div class="flex justify-center gap-1 items-baseline">
+            <span class="text-3xl font-bold text-white">α</span>
+            <span class="text-lg text-gray-300">=0.0483</span>
+          </div>
+          <div class="text-xs text-gray-500 mt-1">Alpha (final)</div>
+          <span class="src-pill mt-1 inline-block" title="Source: ClinicalTrials.gov">CT.gov</span>
+        </div>
+      </div>
+
+      <!-- Full Parameters Table -->
+      <div class="glass rounded-xl p-5 mb-6 fade-up fade-up-2 glass-hover">
+        <h3 class="text-sm font-semibold text-white mb-4">Full Statistical Parameters</h3>
+        <div class="space-y-2">
+          <div class="flex justify-between items-center p-2.5 rounded bg-gray-800 bg-opacity-30 tbl-row text-xs">
+            <span class="text-gray-400 w-44">Design</span>
+            <span class="text-gray-200">Parallel, open-label, event-driven</span>
+            <span class="src-pill shrink-0" title="Source: ClinicalTrials.gov NCT02448173">CT.gov</span>
+          </div>
+          <div class="flex justify-between items-center p-2.5 rounded bg-gray-800 bg-opacity-30 tbl-row text-xs">
+            <span class="text-gray-400 w-44">Interim Analysis</span>
+            <span class="text-gray-200">1 pre-specified at 2/3 of DFS events</span>
+            <span class="src-pill shrink-0" title="Source: ClinicalTrials.gov NCT02448173">CT.gov</span>
+          </div>
+          <div class="flex justify-between items-center p-2.5 rounded bg-gray-800 bg-opacity-30 tbl-row text-xs">
+            <span class="text-gray-400 w-44">Power basis</span>
+            <span class="text-gray-200">Historical 8701 Phase IIIa data — powered at 90% to detect 50% improvement in RFS</span>
+            <span class="src-pill shrink-0" title="Source: SEC Filing (sec.gov); SPA Basis §3.3">SPA §3.3</span>
+          </div>
+          <div class="flex justify-between items-center p-2.5 rounded bg-gray-800 bg-opacity-30 tbl-row text-xs">
+            <span class="text-gray-400 w-44">Legacy effect size</span>
+            <span class="text-gray-200">~20% absolute survival improvement; HR ~0.62 for event-free survival at 15 years</span>
+            <span class="src-pill shrink-0" title="Source: Vaccinogen SEC filing; OncoVAX History">OncoVAX History</span>
+          </div>
+          <div class="flex justify-between items-center p-2.5 rounded bg-gray-800 bg-opacity-30 tbl-row text-xs">
+            <span class="text-gray-400 w-44">Accrual rate target</span>
+            <span class="text-gray-200">~18–23 patients/month (inferred from timeline)</span>
+            <span class="src-pill shrink-0" title="Source: Operational Blueprint §5.3">Blueprint §5.3</span>
+          </div>
+          <div class="flex justify-between items-center p-2.5 rounded bg-gray-800 bg-opacity-30 tbl-row text-xs">
+            <span class="text-gray-400 w-44">Enrollment duration</span>
+            <span class="text-gray-200">24–30 months (projected LPI late 2028 / early 2029)</span>
+            <span class="src-pill shrink-0" title="Source: Operational Blueprint §5.3">Blueprint §5.3</span>
+          </div>
+          <div class="flex justify-between items-center p-2.5 rounded bg-gray-800 bg-opacity-30 tbl-row text-xs">
+            <span class="text-gray-400 w-44">Follow-up</span>
+            <span class="text-gray-200">3 years post last-patient-in</span>
+            <span class="src-pill shrink-0" title="Source: ClinicalTrials.gov NCT02448173">CT.gov</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistical Risk Flags -->
+      <div class="glass rounded-xl p-5 mb-6 fade-up fade-up-3 glass-hover">
+        <h3 class="text-sm font-semibold text-white mb-2">Statistical Risk Flags</h3>
+        <p class="text-xs text-gray-400 mb-4 leading-relaxed">These flags identify areas where the statistical design — while structurally valid — may face challenges from evolved standards or optimistic assumptions. The two critical flags relate to baseline event rate assumptions and the confounding effect of MSI-H patients, both of which could affect statistical power.</p>
+        <div class="space-y-3">
+          
+          <div class="p-3 rounded-lg border border-red-500 border-opacity-20 bg-red-500 bg-opacity-5 cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="badge-red px-2 py-0.5 rounded text-xs font-semibold">CRITICAL</span>
+                <span class="text-sm text-gray-200">Power based on pre-modern-surgery baseline rates</span>
+              </div>
+              <svg class="w-4 h-4 text-gray-400 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="drilldown-content mt-2">
+              <p class="text-xs text-gray-300 leading-relaxed">The 8701 data pre-dates modern laparoscopic surgery, routine staging CT, and MSI-H testing. Baseline DFS rates have improved since then — surgery is better, staging is more accurate, and some high-risk patients are now identified and treated earlier. This means the expected event rate in the control arm may be lower than the 8701-era assumptions used for power calculations, which could result in events accumulating more slowly than planned and the trial potentially needing a longer follow-up period or more patients. <span class="src-pill" title="Source: Regulatory Assessment §3.1; SPA Basis §3.3">Regulatory §3.1</span></p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-lg border border-red-500 border-opacity-20 bg-red-500 bg-opacity-5 cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="badge-red px-2 py-0.5 rounded text-xs font-semibold">CRITICAL</span>
+                <span class="text-sm text-gray-200">MSI-H patients included without stratification</span>
+              </div>
+              <svg class="w-4 h-4 text-gray-400 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="drilldown-content mt-2">
+              <p class="text-xs text-gray-300 leading-relaxed">dMMR/MSI-H Stage II patients have excellent prognosis (~90% 5-year OS with surgery alone). Fluoropyrimidine-based ACT may actually harm them. If these patients are not excluded or stratified, they dilute the event rate (fewer recurrences than expected) and potentially confound results — their outcomes may mask or obscure the true vaccine effect in the MSS majority. <span class="src-pill" title="Source: Competitive Intelligence §1.2">Competitive §1.2</span></p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-lg border border-amber-500 border-opacity-20 bg-amber-500 bg-opacity-5 cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="badge-amber px-2 py-0.5 rounded text-xs font-semibold">HIGH</span>
+                <span class="text-sm text-gray-200">Single interim analysis strategy — no futility stopping</span>
+              </div>
+              <svg class="w-4 h-4 text-gray-400 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="drilldown-content mt-2">
+              <p class="text-xs text-gray-300 leading-relaxed">Only 1 interim at 2/3 events is planned; there is no futility stopping rule. This means the trial could continue for years even if the vaccine shows no early benefit signal, consuming budget and patient resources. Modern adaptive trial design expects futility boundaries to protect against this scenario. <span class="src-pill" title="Source: Regulatory Assessment §3.1">Regulatory §3.1</span></p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-lg border border-amber-500 border-opacity-20 bg-amber-500 bg-opacity-5 cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="badge-amber px-2 py-0.5 rounded text-xs font-semibold">HIGH</span>
+                <span class="text-sm text-gray-200">No estimands pre-specification (ICH E9(R1))</span>
+              </div>
+              <svg class="w-4 h-4 text-gray-400 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="drilldown-content mt-2">
+              <p class="text-xs text-gray-300 leading-relaxed">FDA adopted ICH E9(R1) in 2021, which requires trials to define treatment effects in terms of estimands — explicitly describing how intercurrent events (death before recurrence, initiation of new therapy, non-adherence) are handled. This directly affects DFS/OS analyses. The current protocol, designed in 2015, does not include estimand pre-specification. A protocol amendment is needed. <span class="src-pill" title="Source: Regulatory Assessment §1.4; ICH E9(R1) 2021">Regulatory §1.4</span></p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-lg border border-amber-500 border-opacity-20 bg-amber-500 bg-opacity-5 cursor-pointer" onclick="toggleDrilldown(this)">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="badge-amber px-2 py-0.5 rounded text-xs font-semibold">HIGH</span>
+                <span class="text-sm text-gray-200">No pre-specified OS analysis at DFS cut</span>
+              </div>
+              <svg class="w-4 h-4 text-gray-400 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="drilldown-content mt-2">
+              <p class="text-xs text-gray-300 leading-relaxed">FDA's 2025 draft OS guidance expects pre-planned OS analysis at the primary efficacy cut, even when OS is not the primary endpoint. The current protocol does not include this. This is a moderate risk that is straightforward to address through protocol amendment and SAP revision. <span class="src-pill" title="Source: FDA 2025 Draft OS Guidance (fda.gov); Biologics Evolution §2.3">Biologics §2.3</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DSMB Requirements -->
+      <div class="glass rounded-xl p-5 fade-up fade-up-4 glass-hover">
+        <h3 class="text-sm font-semibold text-white mb-2">DSMB Requirements</h3>
+        <p class="text-xs text-gray-400 mb-4 leading-relaxed">An independent Data Safety Monitoring Board is required per FDA guidance. The DSMB oversees patient safety and interim efficacy/futility decisions. Its composition and operating charter must be finalised before first patient is enrolled. <span class="src-pill" title="Source: Operational Blueprint §1.4">Blueprint §1.4</span></p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-lg bg-gray-800 bg-opacity-30">
+            <p class="text-xs text-gray-400 mb-1">Composition (minimum)</p>
+            <p class="text-sm text-gray-200">2 oncologists, 1 statistician, 1 ethicist — all independent of sponsor</p>
+          </div>
+          <div class="p-3 rounded-lg bg-gray-800 bg-opacity-30">
+            <p class="text-xs text-gray-400 mb-1">Meeting Frequency</p>
+            <p class="text-sm text-gray-200">After every 50 events minimum; full interim at 2/3 of events</p>
+          </div>
+          <div class="p-3 rounded-lg bg-gray-800 bg-opacity-30">
+            <p class="text-xs text-gray-400 mb-1">Efficacy Boundary</p>
+            <p class="text-sm text-gray-200">O'Brien-Fleming style, α=0.005 at interim</p>
+          </div>
+          <div class="p-3 rounded-lg bg-gray-800 bg-opacity-30">
+            <p class="text-xs text-gray-400 mb-1">Futility Boundary</p>
+            <p class="text-sm text-amber-300">Proposed addition — not in current design</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <footer class="border-t border-gray-800 py-6">
+    <div class="max-w-screen-xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="text-xs text-gray-600">
+        <p>Leaf Intelligence Report — CONFIDENTIAL — For authorized recipients only</p>
+        <p class="mt-1">Report generated: March 10, 2026 | Data sources: ClinicalTrials.gov, FDA.gov, PubMed, SEC.gov, Vaccinogen</p>
+      </div>
+      <div class="text-xs text-gray-600">
+        <p id="unverified-note"></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════ SCRIPTS ═══════════════════ -->
+  <script>
+    // Page navigation
+    function showPage(page) {
+      document.querySelectorAll('[id^="page-"]').forEach(el => el.style.display = 'none');
+      document.getElementById('page-' + page).style.display = 'block';
+      
+      document.querySelectorAll('.subnav-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.add('text-gray-400');
+      });
+      event.target.closest('.subnav-btn').classList.add('active');
+      event.target.closest('.subnav-btn').classList.remove('text-gray-400');
+      
+      // Re-trigger fade animations
+      document.querySelectorAll('#page-' + page + ' .fade-up').forEach(el => {
+        el.style.animation = 'none';
+        el.offsetHeight; // trigger reflow
+        el.style.animation = '';
+      });
+
+      window.scrollTo({ top: 200, behavior: 'smooth' });
+    }
+
+    // Drilldown toggle
+    function toggleDrilldown(trigger) {
+      const parent = trigger.closest('.glass, .tbl-row, [class*="border-"]');
+      let content;
+      
+      if (trigger.classList.contains('drilldown-trigger')) {
+        content = trigger.nextElementSibling;
+        trigger.classList.toggle('open');
+      } else {
+        content = parent.querySelector('.drilldown-content') || trigger.nextElementSibling;
+        if (!content || !content.classList.contains('drilldown-content')) {
+          // Try finding it as a sibling
+          content = trigger.nextElementSibling;
+        }
+        const chevron = trigger.querySelector('.chevron');
+        if (chevron) {
+          chevron.style.transform = content.classList.contains('open') ? '' : 'rotate(180deg)';
+        }
+      }
+      
+      if (content && content.classList.contains('drilldown-content')) {
+        content.classList.toggle('open');
+      }
+    }
+
+    // Unverified figures note
+    const unverified = [
+      "Forward-looking inference about ctDNA paradigm shift by 2033 (Viability §3.2 — noted as 'no source found')",
+      "Practice pattern movement speed vs trial timeline (Viability §6 Threat 3 — noted as 'no source found')",
+      "Total trial cost estimate of US$40–70M (Blueprint Executive Summary — noted as 'evidence-based model, not a company number')",
+      "Manufacturing failure impact during accrual (Viability §6 Threat 5 — noted as 'no source found')",
+      "Combination trial being necessary for future adoption (Viability §9.4 — noted as 'no source found')"
+    ];
+    
+    document.getElementById('unverified-note').innerHTML = 
+      '<button onclick="document.getElementById(\'unverified-modal\').style.display=\'flex\'" class="text-blue-400 hover:text-blue-300 underline">View unverified figures (' + unverified.length + ')</button>';
+
+    // Simple modal for unverified figures
+    const modal = document.createElement('div');
+    modal.id = 'unverified-modal';
+    modal.style.display = 'none';
+    modal.className = 'fixed inset-0 z-50 items-center justify-center bg-black bg-opacity-60';
+    modal.innerHTML = `
+      <div class="glass rounded-xl p-6 max-w-lg mx-4" style="background: rgba(17,24,39,0.95);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-sm font-semibold text-white">Figures Without Full Source Verification</h3>
+          <button onclick="this.closest('#unverified-modal').style.display='none'" class="text-gray-400 hover:text-white">&times;</button>
+        </div>
+        <p class="text-xs text-gray-400 mb-3">The following statements are flagged in the source reports as lacking full verification. They represent analytical inferences or model-based estimates rather than cited facts.</p>
+        <div class="space-y-2">
+          ${unverified.map((item, i) => `<div class="p-2 rounded bg-gray-800 bg-opacity-50 text-xs text-gray-300">${i+1}. ${item}</div>`).join('')}
+        </div>
+      </div>
+    `;
+    modal.onclick = function(e) { if (e.target === modal) modal.style.display = 'none'; };
+    document.body.appendChild(modal);
+  </script>
+
+</body>
+</html>
