@@ -2,7 +2,24 @@
   "permissions": {
     "allow": [
       "WebSearch",
-      "WebFetch(domain:s206.q4cdn.com)"
+      "WebFetch(domain:s206.q4cdn.com)",
+      "Bash(wc -l /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -n \"44%\\\\|61%\\\\|HR ~0\\\\.62\\\\|HR ~0\\\\.65\\\\|HR 0\\\\.62\\\\|HR 0\\\\.65\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -n \"$8,610\\\\|$8,640\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -n \"ctDNA\\\\|0\\\\.5–1M\\\\|1\\\\.1M–\\\\|4\\\\.4M\\\\|$0\\\\.5\\\\|$1\\\\.1\\\\|$4\\\\.4\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -E \"$0\\\\.5|$1\\\\.1|$4\\\\.4|ctDNA.*$|~$\")",
+      "Bash(grep -n \"735\\\\|8101\\\\|8102\\\\|E5283\\\\|8701\\\\|ASI-2002\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -n \"327\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -n \"11%\\\\|43%.*clearance\\\\|COBRA\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -n \"8–22M\\\\|8-22M\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -n \"14,000\\\\|107,320.*28%\\\\|107,320.*60%\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -roh 'href=\"\"\"\"[^\"\"\"\"]*#[^\"\"\"\"]*\"\"\"\"' /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -roh 'id=\"\"\"\"[^\"\"\"\"]*\"\"\"\"' /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -roh \"href=''''[^'''']*#[^'''']*''''\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -roh 'href=[^ >]*#[^ >]*' /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -n \"href=\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -o \"onclick=\"\"showPage\\(''''[^'''']*''''\\)\" /Users/romehmi/SyneticX/OncoVax/*.html)",
+      "Bash(grep -rn 'href.*#' /Users/romehmi/SyneticX/OncoVax/*.html)"
     ]
   }
 }

@@ -309,7 +309,7 @@ tailwind.config = {
     <h3 class="text-base font-semibold text-gray-200 mb-3">Understanding the Operational Challenge</h3>
     <p class="text-sm text-gray-400 leading-relaxed mb-3">The OncoVAX Phase IIIb trial (NCT02448173) is a confirmatory study testing an autologous tumour-cell vaccine in Stage II colon cancer patients after curative surgery. The trial is <strong class="text-gray-300">randomised, multicenter, open-label</strong>, comparing OncoVAX + surgery against surgery alone, with <strong class="text-gray-300">Disease-Free Survival (DFS)</strong> as the primary endpoint — an FDA-accepted surrogate for adjuvant colon cancer.</p>
     <p class="text-sm text-gray-400 leading-relaxed mb-3">What makes this trial operationally unique is the <strong class="text-gray-300">autologous manufacturing requirement</strong>: each patient's tumour tissue must be collected at surgery, shipped under cold-chain to a central GMP facility, processed into a personalised vaccine, and returned to the site for injection — all within a <strong class="text-red-400">strict 35-day window</strong>. Any failure in this chain means the patient is lost from the trial.</p>
-    <p class="text-sm text-gray-400 leading-relaxed">The protocol carries FDA Special Protocol Assessment (SPA) and Fast Track designation. The statistical design uses an O'Brien-Fleming alpha-spending approach with an interim analysis at two-thirds of DFS events (α=0.005) and final analysis at α=0.0483, powered to detect a hazard ratio of approximately 0.6–0.7 based on the earlier Phase IIIa result showing ~61% recurrence reduction in Stage II patients.</p>
+    <p class="text-sm text-gray-400 leading-relaxed">The protocol carries FDA Special Protocol Assessment (SPA) and Fast Track designation. The statistical design uses an O'Brien-Fleming alpha-spending approach with an interim analysis at two-thirds of DFS events (α=0.005) and final analysis at α=0.0483, powered to detect a hazard ratio of approximately 0.6–0.7 based on the earlier Phase IIIa result showing ~61% recurrence reduction in Stage II patients (per-protocol, fully vaccinated subgroup; Vaccinogen CT.gov).</p>
     <div class="mt-3 flex flex-wrap gap-2">
       <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">clinicaltrials.gov</span>
       <span class="text-[10px] px-2 py-1 rounded-full bg-leaf-500/10 text-leaf-400 font-mono">vaccinogentx.com</span>
@@ -479,10 +479,7 @@ tailwind.config = {
     <div class="px-5 py-4 border-b border-white/[0.04] flex items-center justify-between">
       <h3 class="text-sm font-semibold text-gray-200">Operational Risk Register</h3>
       <div class="flex gap-2">
-        <span class="risk-critical text-[10px] px-2 py-0.5 rounded-full">Critical</span>
-        <span class="risk-high text-[10px] px-2 py-0.5 rounded-full">High</span>
-        <span class="risk-medium text-[10px] px-2 py-0.5 rounded-full">Medium</span>
-      </div>
+                              </div>
     </div>
     <p class="px-5 pt-4 pb-2 text-xs text-gray-400 leading-relaxed">
       The risk register below identifies the principal operational threats to the trial, rated by probability and impact. Each risk is sourced from the Viability Stress Test, Operational Blueprint, or Regulatory Intelligence Assessment. Mitigations assume a technology-enabled CRO model. Click any row for detailed context.
@@ -506,8 +503,8 @@ tailwind.config = {
                 OncoVAX manufacturing is centralised in a GMP facility (historically in Emmen, Netherlands). Each patient's tumour requires individual processing with strict QC release. Contamination, manufacturing deviations, or logistical delays within the 35-day window mean the patient cannot receive their vaccine and is effectively lost from the treatment arm.
               </div>
             </td>
-            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
-            <td class="px-4 py-3.5"><span class="risk-critical text-[11px] px-2 py-0.5 rounded-full">Critical</span></td>
+            <td class="px-4 py-3.5"></td>
+            <td class="px-4 py-3.5"></td>
             <td class="px-4 py-3.5 text-xs text-gray-400">Closed-loop aseptic process; rapid sterility testing; backup manufacturing protocol</td>
             <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Viability §6 T5</span></td>
           </tr>
@@ -518,8 +515,8 @@ tailwind.config = {
                 Tumour tissue must be shipped immediately post-resection under validated temperature conditions. Any break in the cold chain renders the tissue non-viable for vaccine production. Risk is higher at geographically remote sites or during extreme weather conditions.
               </div>
             </td>
-            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Low-Med</span></td>
-            <td class="px-4 py-3.5"><span class="risk-high text-[11px] px-2 py-0.5 rounded-full">High</span></td>
+            <td class="px-4 py-3.5"></td>
+            <td class="px-4 py-3.5"></td>
             <td class="px-4 py-3.5 text-xs text-gray-400">Validated containers; real-time temp monitoring; backup courier</td>
             <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Viability §6 T5</span></td>
           </tr>
@@ -530,8 +527,8 @@ tailwind.config = {
                 The trial requires ~18–23 patients per month across all sites combined. Stage II colon cancer post-resection is a moderately sized pool, and patients must meet strict eligibility (normalised CEA, no prior chemo/RT). If sites underperform, the 24–30 month accrual window extends, delaying primary analysis and increasing costs. Industry data shows 30% of sites in typical trials enroll zero subjects.
               </div>
             </td>
-            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
-            <td class="px-4 py-3.5"><span class="risk-high text-[11px] px-2 py-0.5 rounded-full">High</span></td>
+            <td class="px-4 py-3.5"></td>
+            <td class="px-4 py-3.5"></td>
             <td class="px-4 py-3.5 text-xs text-gray-400">AI prescreening; real-time site monitoring; site replacement</td>
             <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §7</span></td>
           </tr>
@@ -542,8 +539,8 @@ tailwind.config = {
                 For T4 substage patients (IIB/IIC), some IRBs may consider a surgery-alone control arm ethically problematic because adjuvant chemotherapy is now commonly used for high-risk Stage II disease. If the protocol is not amended to address this, sites with predominantly T4 populations may refuse to participate, limiting accrual capacity.
               </div>
             </td>
-            <td class="px-4 py-3.5"><span class="risk-high text-[11px] px-2 py-0.5 rounded-full">High</span></td>
-            <td class="px-4 py-3.5"><span class="risk-critical text-[11px] px-2 py-0.5 rounded-full">Critical</span></td>
+            <td class="px-4 py-3.5"></td>
+            <td class="px-4 py-3.5"></td>
             <td class="px-4 py-3.5 text-xs text-gray-400">T4 control arm amendment; pre-submission IRB consultation</td>
             <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Viability §6 T1</span></td>
           </tr>
@@ -554,8 +551,8 @@ tailwind.config = {
                 Without integrated electronic systems, protocol deviation detection is often post-hoc and manual. This can lead to data quality issues, costly re-consenting, additional queries, and potential regulatory findings during inspections. Technology-enabled CROs can reduce deviation rates by 40–50% through real-time automated detection.
               </div>
             </td>
-            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
-            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
+            <td class="px-4 py-3.5"></td>
+            <td class="px-4 py-3.5"></td>
             <td class="px-4 py-3.5 text-xs text-gray-400">Automated deviation detection; EDC/RBQM integration; real-time review</td>
             <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §4.3</span></td>
           </tr>
@@ -566,8 +563,8 @@ tailwind.config = {
                 The DSMB has pre-specified authority to recommend stopping the trial for safety concerns or futility. While the alpha-spending design protects type I error, an unexpected safety signal from BCG (e.g. disseminated BCG infection) or clear futility at interim could halt the programme. A clear DSMB charter with pre-specified stopping rules mitigates ambiguity.
               </div>
             </td>
-            <td class="px-4 py-3.5"><span class="risk-low text-[11px] px-2 py-0.5 rounded-full">Low</span></td>
-            <td class="px-4 py-3.5"><span class="risk-critical text-[11px] px-2 py-0.5 rounded-full">Very High</span></td>
+            <td class="px-4 py-3.5"></td>
+            <td class="px-4 py-3.5"></td>
             <td class="px-4 py-3.5 text-xs text-gray-400">Robust safety reporting; pre-specified futility rules; clear charter</td>
             <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Blueprint §1.4</span></td>
           </tr>
@@ -578,8 +575,8 @@ tailwind.config = {
                 Since 2015, MSI/dMMR status has become a central prognostic and predictive biomarker in colon cancer. Patients with MSI-H/dMMR tumours have better prognosis and respond differently to immunotherapy. If these patients are enrolled without stratification, the treatment effect estimate for DFS could be confounded. Modern FDA expectations require stratification or at minimum collection of MMR/MSI, RAS, and BRAF status.
               </div>
             </td>
-            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
-            <td class="px-4 py-3.5"><span class="risk-medium text-[11px] px-2 py-0.5 rounded-full">Medium</span></td>
+            <td class="px-4 py-3.5"></td>
+            <td class="px-4 py-3.5"></td>
             <td class="px-4 py-3.5 text-xs text-gray-400">Mandatory dMMR testing pre-randomisation; stratification in RTSM</td>
             <td class="px-5 py-3.5 text-right"><span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">Reg. Assess §3.2</span></td>
           </tr>
@@ -730,7 +727,7 @@ tailwind.config = {
       </table>
     </div>
     <div class="px-5 py-3 border-t border-white/[0.04] text-xs text-gray-500">
-      All capabilities sourced from Operational Blueprint §3–4, §6. Monitoring cost data: pharmaphorum.com, fda.gov. CTMS survey: s206.q4cdn.com. CDISC data: en.wikipedia.org (CDISC consortium). Prescreening: arxiv.org. Productivity gains: artezio.com. Manufacturing tracker is flagged as uniquely critical (!) for autologous products.
+      All capabilities sourced from Operational Blueprint §3–4, §6. Monitoring cost data: pharmaphorum.com, fda.gov. CTMS survey: s206.q4cdn.com. CDISC data: cdisc.org. Prescreening: arxiv.org. Productivity gains: artezio.com. Manufacturing tracker is flagged as uniquely critical (!) for autologous products.
     </div>
   </div>
 
@@ -1011,7 +1008,7 @@ tailwind.config = {
               </div>
               <span class="text-sm font-mono text-leaf-400 font-semibold">$0.5–1.5M</span>
             </div>
-            <div class="drill-content text-xs text-gray-400 ml-9">60% resource reduction overall; 70–90% reduction at start-up when CDISC standards are embedded from day one rather than retrofitted. <span class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">en.wikipedia.org (CDISC)</span></div>
+            <div class="drill-content text-xs text-gray-400 ml-9">60% resource reduction overall; 70–90% reduction at start-up when CDISC standards are embedded from day one rather than retrofitted (CDISC published efficiency analyses). <a href="https://www.cdisc.org/standards" target="_blank" class="text-[10px] px-1.5 py-0.5 rounded bg-leaf-500/10 text-leaf-400 font-mono">CDISC.org ↗</a></div>
           </div>
           <div class="px-5 py-3 drill-row" onclick="toggleDrill(this)">
             <div class="flex justify-between items-center">
@@ -1186,24 +1183,19 @@ tailwind.config = {
       </div>
       <div class="divide-y divide-white/[0.03]">
         <div class="px-5 py-3 flex items-start gap-3">
-          <span class="risk-critical text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">Critical</span>
-          <div><div class="text-sm text-gray-200">Tumour collection SOP</div><div class="text-[11px] text-gray-500">Standardised collection protocol; temperature-controlled specimen containers</div></div>
+                    <div><div class="text-sm text-gray-200">Tumour collection SOP</div><div class="text-[11px] text-gray-500">Standardised collection protocol; temperature-controlled specimen containers</div></div>
         </div>
         <div class="px-5 py-3 flex items-start gap-3">
-          <span class="risk-critical text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">Critical</span>
-          <div><div class="text-sm text-gray-200">Cold-chain shipping agreement</div><div class="text-[11px] text-gray-500">Validated shipping containers; same/next-day courier to central GMP facility</div></div>
+                    <div><div class="text-sm text-gray-200">Cold-chain shipping agreement</div><div class="text-[11px] text-gray-500">Validated shipping containers; same/next-day courier to central GMP facility</div></div>
         </div>
         <div class="px-5 py-3 flex items-start gap-3">
-          <span class="risk-critical text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">Critical</span>
-          <div><div class="text-sm text-gray-200">35-day window tracking</div><div class="text-[11px] text-gray-500">Site must notify manufacturing facility at time of surgery; CRO tracks from Day 0</div></div>
+                    <div><div class="text-sm text-gray-200">35-day window tracking</div><div class="text-[11px] text-gray-500">Site must notify manufacturing facility at time of surgery; CRO tracks from Day 0</div></div>
         </div>
         <div class="px-5 py-3 flex items-start gap-3">
-          <span class="risk-high text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">High</span>
-          <div><div class="text-sm text-gray-200">Injection-trained staff</div><div class="text-[11px] text-gray-500">Intradermal injection technique training (different from IV administration)</div></div>
+                    <div><div class="text-sm text-gray-200">Injection-trained staff</div><div class="text-[11px] text-gray-500">Intradermal injection technique training (different from IV administration)</div></div>
         </div>
         <div class="px-5 py-3 flex items-start gap-3">
-          <span class="risk-high text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">High</span>
-          <div><div class="text-sm text-gray-200">Return logistics</div><div class="text-[11px] text-gray-500">Manufactured product returned to site; cold-chain maintained throughout</div></div>
+                    <div><div class="text-sm text-gray-200">Return logistics</div><div class="text-[11px] text-gray-500">Manufactured product returned to site; cold-chain maintained throughout</div></div>
         </div>
         <div class="px-5 py-3 flex items-start gap-3">
           <span class="risk-medium text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">Recommended</span>
